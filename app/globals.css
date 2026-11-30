@@ -366,3 +366,13 @@ h2 { font-size: clamp(32px, 3.6vw, 54px); line-height: 1.14; letter-spacing: -0.
 .hero-facts { margin-top: 72px; }
 @media (max-width: 900px) { .hero { padding-top: 80px; } .hero-facts { margin-top: 56px; } }
 @media (max-width: 600px) { .hero { padding-top: 64px; } }
+
+/* One content width everywhere: header, feature strip and band line up with the 1240px container */
+.site-header .container { max-width: 1240px; }
+.site-nav { gap: 20px; }
+.features, .band { width: calc(100% - 48px); max-width: 1192px; margin-left: auto; margin-right: auto; }
+.features { border-left: 1px solid var(--line); }
+.band { margin-top: 110px; margin-bottom: 110px; }
+.band-blue, .band-dark { padding: 96px 64px; }
+@media (max-width: 900px) { .band { margin-top: 72px; margin-bottom: 72px; } .band-blue, .band-dark { padding: 64px 24px; } }
+@media (max-width: 600px) { .band { margin-top: 56px; margin-bottom: 56px; } .band-blue, .band-dark { padding: 52px 22px; } }
