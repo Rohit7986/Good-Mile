@@ -38,7 +38,7 @@ p { margin: 0; }
 .lede { font-size: 18px; color: var(--muted); }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue-dark); }
 
-.container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.container { max-width: 1366px; margin: 0 auto; padding: 0 24px; }
 .section { padding: 96px 0; }
 .section-tight { padding: 56px 0; }
 .section-mist { background: var(--mist); }
@@ -367,10 +367,10 @@ h2 { font-size: clamp(32px, 3.6vw, 54px); line-height: 1.14; letter-spacing: -0.
 @media (max-width: 900px) { .hero { padding-top: 80px; } .hero-facts { margin-top: 56px; } }
 @media (max-width: 600px) { .hero { padding-top: 64px; } }
 
-/* One content width everywhere: header, feature strip and band line up with the 1240px container */
-.site-header .container { max-width: 1240px; }
+/* One content width everywhere: header, feature strip and band line up with the 1366px container */
+.site-header .container { max-width: 1366px; }
 .site-nav { gap: 20px; }
-.features, .band { width: calc(100% - 48px); max-width: 1192px; margin-left: auto; margin-right: auto; }
+.features, .band { width: calc(100% - 48px); max-width: 1318px; margin-left: auto; margin-right: auto; }
 .features { border-left: 1px solid var(--line); }
 .band { margin-top: 110px; margin-bottom: 110px; }
 .band-blue, .band-dark { padding: 96px 64px; }
