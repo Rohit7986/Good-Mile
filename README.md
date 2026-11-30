@@ -1,0 +1,69 @@
+# Good Mile Inc. website (Next.js)
+
+Public website for Good Mile Inc. (goodmile.org), a freight brokerage. Built with Next.js (App Router), React and TypeScript.
+
+## Run it
+
+    npm install
+    npm run dev        # http://localhost:3000
+
+Production build:
+
+    npm run build
+    npm run start
+
+Requires Node.js 20.9 or newer.
+
+## Structure
+
+    app/
+      layout.tsx              Shared shell: fonts, header, footer
+      globals.css             All styles; brand colours are CSS variables at the top
+      page.tsx                Home
+      shippers/               For shippers
+      services/               Services (refrigerated and dry van as core expertise)
+      request-a-quote/        Quote page (uses components/QuoteForm)
+      track/                  Shipment lookup form (not indexed)
+      freight-security/       Carrier vetting standards
+      carriers/               Carrier page and inquiry form
+      about/                  Company story
+      verify/                 USDOT / MC details and FMCSA links
+      contact/                Contact details and form
+      login/                  Shipper portal sign in (not indexed)
+      privacy/, terms/        Legal pages (text not written yet)
+      not-found.tsx           404 page
+      robots.ts, sitemap.ts   robots.txt and sitemap.xml
+    components/
+      Header.tsx              Navigation and mobile menu
+      Footer.tsx
+      QuoteForm.tsx           Quote form; temperature fields appear for refrigerated equipment
+      StaticForm.tsx          Wrapper for forms that have no backend yet
+    lib/site.ts               Phone, emails, USDOT, MC and menu links in one place
+    public/img/               Logo files and photos
+
+## Brand colours
+
+Sky Blue `#3A82C4` (logo and large elements), a darker blue `#2B6CA8` for buttons, links and small text, navy `#112B4F` for text and dark sections, and road green `#178C46` as an accent. Values are read from the logo file and are approximate until the designer confirms them.
+
+## Photos
+
+The design expects four photos in `public/img/`. Until they are added, those areas show a dark or grey panel with a note describing the photo.
+
+| File | Where it appears |
+| --- | --- |
+| `hero.jpg` | Home page hero |
+| `band.jpg` | Home page "Check us on the official FMCSA record" panel |
+| `why.jpg` | Home page "Built from the carrier side" section |
+| `page-hero.jpg` | Top banner of the inner pages |
+
+Service cards and some inner sections also have labelled photo placeholders in the page files. Remove the `photo-note` elements once real photos are in place.
+
+## Not done yet
+
+- **Forms are not connected.** Quote, contact, carrier, tracking and login forms have no backend. On submit they show a notice and send nothing. Connect them with Server Actions or API routes, a database and an email service.
+- **Tracking and the shipper portal** are front-end pages only. Remove them from the menu (`lib/site.ts`, `components/Header.tsx`, `components/Footer.tsx`) if the site goes live before those features exist.
+- **Text in [SQUARE BRACKETS]** is waiting on the client: mailing address, authority status, bond details, privacy policy, terms.
+- **Page copy is a draft** and needs client approval. The freight security page must list only the checks Good Mile actually performs.
+- **MC number** (MC-69812923) is as supplied and should be rechecked against the FMCSA record.
+- **Authority status** must not be shown as active until the FMCSA Licensing and Insurance record confirms it.
+- **Logo on dark backgrounds** (footer) is a mock-up made from the Sky Blue logo with the tagline changed to white. Replace it with the designer's official file.
