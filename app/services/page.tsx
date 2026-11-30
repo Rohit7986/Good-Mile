@@ -20,7 +20,7 @@ export default function ServicesPage() {
       <section className="section">
         <div className="container stack" style={{ gap: "56px" }}>
           <div className="split" id="refrigerated">
-            <div className="placeholder placeholder-tall">Photo: reefer unit and trailer at a food distribution dock</div>
+            <img className="photo photo-tall" src="/img/reefer.jpg" alt="Row of refrigerated trailers parked at a facility" width={1200} height={800} loading="lazy" />
             <div className="stack">
               <span className="badge">Core expertise</span>
               <h2>Refrigerated / Temperature-Controlled</h2>
@@ -53,7 +53,7 @@ export default function ServicesPage() {
                 <Link className="btn btn-primary" href="/request-a-quote">Quote a dry van load</Link>
               </div>
             </div>
-            <div className="placeholder placeholder-tall">Photo: dry van trailer being loaded with palletized freight</div>
+            <img className="photo photo-tall" src="/img/dry-van.jpg" alt="Dry van trailers backed into warehouse dock doors" width={1200} height={800} loading="lazy" />
           </div>
         </div>
       </section>

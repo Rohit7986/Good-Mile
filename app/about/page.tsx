@@ -19,7 +19,7 @@ export default function AboutPage() {
       </section>
       <section className="section">
         <div className="container split">
-          <div className="placeholder placeholder-tall">Photo: trucks at a distribution centre in early morning light</div>
+          <img className="photo photo-tall" src="/img/hero.jpg" alt="Two trucks on an open highway at dusk" width={2000} height={1000} loading="lazy" />
           <div className="stack">
             <div className="eyebrow">Our story</div>
             <h2>We learned this business from the road up</h2>

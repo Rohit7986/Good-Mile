@@ -47,16 +47,16 @@ Sky Blue `#3A82C4` (logo and large elements), a darker blue `#2B6CA8` for button
 
 ## Photos
 
-The design expects four photos in `public/img/`. Until they are added, those areas show a dark or grey panel with a note describing the photo.
+Photos are in `public/img/`. They come from Unsplash and are used under the Unsplash License (free for commercial use, no attribution required). Replace them with Good Mile's own photography when it is available.
 
-| File | Where it appears |
-| --- | --- |
-| `hero.jpg` | Home page hero |
-| `band.jpg` | Home page "Check us on the official FMCSA record" panel |
-| `why.jpg` | Home page "Built from the carrier side" section |
-| `page-hero.jpg` | Top banner of the inner pages |
-
-Service cards and some inner sections also have labelled photo placeholders in the page files. Remove the `photo-note` elements once real photos are in place.
+| File | Where it appears | Unsplash photo ID |
+| --- | --- | --- |
+| `hero.jpg` | Home page hero, About page | P0bVatS8Jdw |
+| `page-hero.jpg` | Top banner of the inner pages | tv53M6u2bAQ |
+| `band.jpg` | Home page FMCSA panel | 44eZ3uxC0VQ |
+| `why.jpg` | Home page "Built from the carrier side" section | GAdkOpqbTfo |
+| `reefer.jpg` | Refrigerated cards (Home, Services) | QUlrLU1tjV8 |
+| `dry-van.jpg` | Dry van cards (Home, Services) | fP4OG67TVes |
 
 ## Not done yet
 

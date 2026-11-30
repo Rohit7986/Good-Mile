@@ -38,7 +38,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <span className="photo-note">Photo: refrigerated trailer on an open highway at dusk (assets/img/hero.jpg)</span>
       </section>
       <section aria-label="Why Good Mile">
         <div className="features">
@@ -124,7 +123,6 @@ export default function HomePage() {
               <Link className="text-link" href="/verify" style={{ color: "#fff" }}>Verify Good Mile</Link>
             </div>
           </div>
-          <span className="photo-note">Photo: distribution yard at night (assets/img/band.jpg)</span>
         </div>
       </section>
       <section className="section section-mist">
@@ -137,7 +135,7 @@ export default function HomePage() {
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: "40px" }}>
             <article className="svc">
               <div className="svc-media">
-                <div className="placeholder">Photo: reefer trailer backed into a cold-storage dock</div>
+                <img className="photo" src="/img/reefer.jpg" alt="Row of refrigerated trailers parked at a facility" width={1200} height={800} loading="lazy" />
                 <span className="svc-icon">
                   <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2" />
@@ -153,7 +151,7 @@ export default function HomePage() {
             </article>
             <article className="svc">
               <div className="svc-media">
-                <div className="placeholder">Photo: dry van trailers lined up at a distribution centre</div>
+                <img className="photo" src="/img/dry-van.jpg" alt="Dry van trailers backed into warehouse dock doors" width={1200} height={800} loading="lazy" />
                 <span className="svc-icon">
                   <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" />
@@ -198,7 +196,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <span className="photo-note">Photo: driver and dock worker at a loading door (assets/img/why.jpg)</span>
       </section>
       <section className="section">
         <div className="container stack" style={{ gap: "64px" }}>
