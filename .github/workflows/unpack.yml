@@ -1,0 +1,24 @@
+name: Unpack website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/unpack.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the site to the repository root
+        run: |
+          test -f good-mile-nextjs.zip || { echo "Zip not found, nothing to do"; exit 0; }
+          unzip -q good-mile-nextjs.zip -d _unpacked
+          cp -a _unpacked/good-mile-web/. .
+          rm -rf _unpacked good-mile-nextjs.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack the Next.js website to the repository root"
+          git push
