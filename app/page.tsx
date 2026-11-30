@@ -13,7 +13,7 @@ export default function HomePage() {
     <>
       <section className="hero">
         <div className="container">
-          <div className="stack" style={{ maxWidth: "760px" }}>
+          <div className="stack" style={{ maxWidth: "960px" }}>
             <div className="eyebrow">Refrigerated &amp; dry van freight brokerage</div>
             <h1>Freight transportation <span>backed by 20+ years of carrier experience</span></h1>
             <p className="lede">Full-service freight brokerage with specialized experience in refrigerated and dry van transportation, responsive communication, freight visibility, and carefully vetted carrier capacity.</p>
