@@ -1,5 +1,0 @@
-User-agent: *
-Disallow: /track.html
-Disallow: /login.html
-
-Sitemap: https://goodmile.org/sitemap.xml
