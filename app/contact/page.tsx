@@ -47,10 +47,6 @@ export default function ContactPage() {
                     <a href="mailto:accounting@goodmile.org">accounting@goodmile.org</a>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Mailing address</th>
-                  <td>[MAILING ADDRESS, TO BE CONFIRMED]</td>
-                </tr>
               </tbody>
             </table>
             <p className="notice">Need a price on a load? The <Link href="/request-a-quote">quote form</Link> gets the details to dispatch fastest.</p>

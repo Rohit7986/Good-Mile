@@ -62,10 +62,6 @@ export default function VerifyPage() {
                     <a href="mailto:accounting@goodmile.org">accounting@goodmile.org</a>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Mailing address</th>
-                  <td>[MAILING ADDRESS, TO BE CONFIRMED]</td>
-                </tr>
               </tbody>
             </table>
           </div>

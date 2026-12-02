@@ -21,7 +21,6 @@ export default function Footer() {
             <div>
               USDOT {site.usdot} · {site.mc}
             </div>
-            <div>{site.address}</div>
           </div>
           <nav aria-label="Shippers">
             <h2>Shippers</h2>

@@ -62,7 +62,7 @@ Photos are in `public/img/`. They come from Unsplash and are used under the Unsp
 
 - **Forms are not connected.** Quote, contact, carrier, tracking and login forms have no backend. On submit they show a notice and send nothing. Connect them with Server Actions or API routes, a database and an email service.
 - **Tracking and the shipper portal** are front-end pages only. Remove them from the menu (`lib/site.ts`, `components/Header.tsx`, `components/Footer.tsx`) if the site goes live before those features exist.
-- **Text in [SQUARE BRACKETS]** is waiting on the client: mailing address, authority status, bond details, privacy policy, terms.
+- **Text in [SQUARE BRACKETS]** is waiting on the client: authority status, bond details, privacy policy, terms. The mailing address is not shown anywhere yet; add it to the footer, Contact and Verify pages when the client confirms it.
 - **Page copy is a draft** and needs client approval. The freight security page must list only the checks Good Mile actually performs.
 - **MC number** (MC-69812923) is as supplied and should be rechecked against the FMCSA record.
 - **Authority status** must not be shown as active until the FMCSA Licensing and Insurance record confirms it.

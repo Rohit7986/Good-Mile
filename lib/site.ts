@@ -6,8 +6,6 @@ export const site = {
   phoneHref: "tel:+19167430050",
   usdot: "7599195",
   mc: "MC-69812923",
-  // Waiting on the client to confirm the public mailing address.
-  address: "[MAILING ADDRESS, TO BE CONFIRMED]",
   copyrightYear: 2026,
   email: {
     general: "info@goodmile.org",
