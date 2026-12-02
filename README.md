@@ -52,7 +52,16 @@ Photos are in `public/img/`. They come from Unsplash and are used under the Unsp
 | File | Where it appears | Unsplash photo ID |
 | --- | --- | --- |
 | `hero.jpg` | Home page hero, About page | P0bVatS8Jdw |
-| `page-hero.jpg` | Top banner of the inner pages | tv53M6u2bAQ |
+| `page-hero.jpg` | Top banner of Privacy, Terms and the 404 page | tv53M6u2bAQ |
+| `hero-shippers.jpg` | Top banner of the Shippers page | SJGC3NNOqU4 |
+| `hero-services.jpg` | Top banner of the Services page | ucuOscdCaO4 |
+| `hero-quote.jpg` | Top banner of the Request a Quote page | I-_wYj9yOzw |
+| `hero-track.jpg` | Top banner of the Track a Load page | xcrI6CPkkJs |
+| `hero-security.jpg` | Top banner of the Freight Security page | jcav1COVvOc |
+| `hero-carriers.jpg` | Top banner of the Carriers page | Rhwj3CPwc6o |
+| `hero-about.jpg` | Top banner of the About page | 9Ayfcdmu2YE |
+| `hero-verify.jpg` | Top banner of the Verify page | OQMZwNd3ThU |
+| `hero-contact.jpg` | Top banner of the Contact page | Dkn8-zPIbwo |
 | `band.jpg` | Home page FMCSA panel | 44eZ3uxC0VQ |
 | `why.jpg` | Home page "Built from the carrier side" section | GAdkOpqbTfo |
 | `reefer.jpg` | Refrigerated cards (Home, Services) | QUlrLU1tjV8 |
@@ -60,7 +69,7 @@ Photos are in `public/img/`. They come from Unsplash and are used under the Unsp
 
 ## Not done yet
 
-- **Forms are not connected.** Quote, contact, carrier, tracking and login forms have no backend. On submit they show a notice and send nothing. Connect them with Server Actions or API routes, a database and an email service.
+- **Forms have no backend of our own.** Quote, contact and carrier forms are emailed through FormSubmit (see "Forms" below). Tracking and login forms send nothing. Replace with Server Actions or API routes, a database and an email service.
 - **Tracking and the shipper portal** are front-end pages only. Remove them from the menu (`lib/site.ts`, `components/Header.tsx`, `components/Footer.tsx`) if the site goes live before those features exist.
 - **Text in [SQUARE BRACKETS]** is waiting on the client: authority status, bond details, privacy policy, terms. The mailing address is not shown anywhere yet; add it to the footer, Contact and Verify pages when the client confirms it.
 - **Page copy is a draft** and needs client approval. The freight security page must list only the checks Good Mile actually performs.

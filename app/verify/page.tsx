@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function VerifyPage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-verify">
         <div className="container stack">
           <div className="eyebrow">Verify Good Mile</div>
           <h1>Check who we are before you send a load</h1>

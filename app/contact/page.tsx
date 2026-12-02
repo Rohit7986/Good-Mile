@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-contact">
         <div className="container stack">
           <div className="eyebrow">Contact</div>
           <h1>Talk to the right person the first time</h1>

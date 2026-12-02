@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-services">
         <div className="container stack">
           <div className="eyebrow">Services</div>
           <h1>Refrigerated and dry van, first</h1>

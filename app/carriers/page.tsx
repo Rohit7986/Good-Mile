@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CarriersPage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-carriers">
         <div className="container stack">
           <div className="eyebrow">For carriers</div>
           <h1>Haul with people who have been in your seat</h1>

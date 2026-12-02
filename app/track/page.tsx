@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function TrackPage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-track">
         <div className="container stack">
           <div className="eyebrow">Track a load</div>
           <h1>Track your shipment</h1>

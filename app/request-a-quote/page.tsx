@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RequestAQuotePage() {
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero hero-quote">
         <div className="container stack">
           <div className="eyebrow">Request a quote</div>
           <h1>Tell us about your load</h1>
