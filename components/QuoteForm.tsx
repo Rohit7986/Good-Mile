@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { site } from "@/lib/site";
+import { sendForm, type SendState } from "@/lib/sendForm";
 
 const STATES =
   "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
@@ -52,20 +53,35 @@ function Field({ id, label, type = "text", required = true, wide, hint, options,
 /**
  * Request-a-Quote form (spec section 7.4).
  * The temperature fields appear only when refrigerated equipment is selected.
- * The form is not connected to a server yet: on submit it sends nothing and says so.
+ * On submit the text fields are emailed (see lib/sendForm.ts). The attached file is not sent yet.
  */
 export default function QuoteForm() {
   const [equipment, setEquipment] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [state, setState] = useState<SendState>("idle");
   const isReefer = equipment === "Refrigerated";
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(true);
+    if (state === "sending") return;
+    const form = event.currentTarget;
+    setState("sending");
+    const ok = await sendForm(form, "Good Mile website: quote request");
+    if (ok) {
+      form.reset();
+      setEquipment("");
+    }
+    setState(ok ? "sent" : "error");
   }
 
+  let message: string | null = null;
+  if (state === "sending") message = "Sending...";
+  if (state === "sent") message = "Thank you. Your quote request was sent. We will get back to you shortly.";
+  if (state === "error")
+    message = `Sorry, your request could not be sent. Please call ${site.phone} or email ${site.email.dispatch}.`;
+
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className="form" onSubmit={onSubmit} aria-busy={state === "sending"}>
+      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
       <fieldset>
         <legend>Contact</legend>
         <div className="fields">
@@ -123,16 +139,14 @@ export default function QuoteForm() {
             type="file"
             required={false}
             wide
-            hint="PDF, image or Office file."
+            hint="Files are not sent with this form yet. Name the document here and we will ask you for it by email."
             inputProps={{ accept: ".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" }}
           />
         </div>
       </fieldset>
 
-      <div className={submitted ? "form-status is-visible" : "form-status"} role="status">
-        {submitted
-          ? `This form is not connected to a server yet. Nothing was sent. Please call ${site.phone} or email ${site.email.dispatch} for now.`
-          : null}
+      <div className={message ? "form-status is-visible" : "form-status"} role="status">
+        {message}
       </div>
 
       <div className="actions">

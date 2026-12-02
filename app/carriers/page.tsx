@@ -34,7 +34,7 @@ export default function CarriersPage() {
             </div>
           </div>
           <div className="form-card">
-            <StaticForm className="form" notice="This form is not connected to a server yet. Nothing was sent. Please call (916) 743-0050 or email dispatch@goodmile.org for now.">
+            <StaticForm className="form" subject="Good Mile website: carrier inquiry" success="Thank you. Your inquiry was sent. We will get back to you shortly." notice="Sorry, your message could not be sent. Please call (916) 743-0050 or email dispatch@goodmile.org.">
               <fieldset>
                 <legend>Carrier inquiry</legend>
                 <div className="fields">

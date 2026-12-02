@@ -67,3 +67,7 @@ Photos are in `public/img/`. They come from Unsplash and are used under the Unsp
 - **MC number** (MC-69812923) is as supplied and should be rechecked against the FMCSA record.
 - **Authority status** must not be shown as active until the FMCSA Licensing and Insurance record confirms it.
 - **Logo on dark backgrounds** (footer) is a mock-up made from the Sky Blue logo with the tagline changed to white. Replace it with the designer's official file.
+
+## Forms (temporary email delivery)
+
+The Request a Quote, Contact and Carrier inquiry forms are emailed to the address in `lib/site.ts` (`formsTo`) through FormSubmit (formsubmit.co), a third-party service. The first submission sends an activation email to that address; forms deliver only after the link in it is clicked. Attached files are not sent (the email shows the file name only). The Track a Load forms and the Shipper Login form send nothing by design. Replace `lib/sendForm.ts` with our own backend when it exists.

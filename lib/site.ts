@@ -7,6 +7,8 @@ export const site = {
   usdot: "7599195",
   mc: "MC-69812923",
   copyrightYear: 2026,
+  // Temporary: website forms are emailed here until the backend exists.
+  formsTo: "rohit@itsinc.ca",
   email: {
     general: "info@goodmile.org",
     dispatch: "dispatch@goodmile.org",

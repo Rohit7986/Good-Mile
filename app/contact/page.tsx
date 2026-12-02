@@ -52,7 +52,7 @@ export default function ContactPage() {
             <p className="notice">Need a price on a load? The <Link href="/request-a-quote">quote form</Link> gets the details to dispatch fastest.</p>
           </div>
           <div className="form-card">
-            <StaticForm className="form" notice="This form is not connected to a server yet. Nothing was sent. Please call (916) 743-0050 or email info@goodmile.org for now.">
+            <StaticForm className="form" subject="Good Mile website: contact message" success="Thank you. Your message was sent. We will get back to you shortly." notice="Sorry, your message could not be sent. Please call (916) 743-0050 or email info@goodmile.org.">
               <fieldset>
                 <legend>Send a message</legend>
                 <div className="fields">
