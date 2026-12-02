@@ -19,7 +19,7 @@ export default function RequestAQuotePage() {
       </section>
       <section className="section section-mist">
         <div className="container">
-          <div className="form-card" style={{ maxWidth: "920px", margin: "0 auto" }}>
+          <div className="form-card" style={{ maxWidth: "1040px", margin: "0 auto" }}>
             <QuoteForm />
           </div>
         </div>

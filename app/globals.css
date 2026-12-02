@@ -376,3 +376,53 @@ h2 { font-size: clamp(32px, 3.6vw, 54px); line-height: 1.14; letter-spacing: -0.
 .band-blue, .band-dark { padding: 96px 64px; }
 @media (max-width: 900px) { .band { margin-top: 72px; margin-bottom: 72px; } .band-blue, .band-dark { padding: 64px 24px; } }
 @media (max-width: 600px) { .band { margin-top: 56px; margin-bottom: 56px; } .band-blue, .band-dark { padding: 52px 22px; } }
+
+/* ---------- Design review, December 2026 ---------- */
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.site-header { box-shadow: 0 1px 12px rgba(14, 39, 73, 0.06); }
+.page-hero .lede { font-size: 19px; line-height: 1.7; max-width: 760px; }
+
+/* Card grids sized to their card count, so no card is left alone on the last row */
+.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+.grid.cols-5 .card { padding: 28px 24px; }
+.grid.cols-5 .card h3 { font-size: 20px; }
+@media (max-width: 1180px) { .grid.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .grid.cols-3, .grid.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid.cols-3, .grid.cols-5 { grid-template-columns: 1fr; } }
+
+/* Cards and buttons respond to the pointer */
+.card h3 { font-size: 22px; }
+.card p { font-size: 15.5px; line-height: 1.6; }
+.card, .svc { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(14, 39, 73, 0.10); border-color: #C9D6E2; }
+.svc:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(14, 39, 73, 0.14); }
+.btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.site-nav a { transition: color 0.15s ease; }
+.grid > .panel-navy, .grid > .panel-outline { justify-content: center; }
+
+/* Forms: clearer sections and larger targets */
+.form { gap: 40px; }
+.form-card { padding: 48px; }
+.form fieldset { gap: 20px; }
+.form legend { font-size: 23px; width: 100%; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.fields { gap: 20px; }
+.field input, .field select, .field textarea { min-height: 50px; border-radius: 6px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--blue-dark); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue-dark); box-shadow: 0 0 0 3px rgba(58, 130, 196, 0.28); }
+.track-form input:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
+
+@media (max-width: 600px) {
+  .form-card { padding: 28px 20px; }
+  .form { gap: 32px; }
+  /* Long button labels wrap instead of running off the screen */
+  .btn { white-space: normal; text-align: center; }
+  .panel .btn, .form .btn, .hero .actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .svc, .btn, .site-nav a, .field input, .field select, .field textarea { transition: none; }
+  .card:hover, .svc:hover, .btn:hover { transform: none; }
+  html { scroll-behavior: auto; }
+}

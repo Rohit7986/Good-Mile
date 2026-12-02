@@ -24,7 +24,7 @@ export default function FreightSecurityPage() {
             <h2>Ten checks behind every carrier</h2>
             <p className="lede">Screening standards are applied alongside shipment visibility and ongoing operational monitoring.</p>
           </div>
-          <div className="grid">
+          <div className="grid cols-5">
             <div className="card">
               <span className="badge">01</span>
               <h3>Operating authority verification</h3>

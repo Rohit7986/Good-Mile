@@ -77,7 +77,7 @@ export default function VerifyPage() {
               <a className="btn btn-outline" href="https://safer.fmcsa.dot.gov/" rel="noopener">View FMCSA SAFER record</a>
               <Link className="btn btn-outline" href="/contact">Contact Good Mile</Link>
             </div>
-            <p className="notice"><strong>Shipper packet.</strong> Our company profile, W-9 and authority documents are available to shippers on request at <a href="mailto:info@goodmile.org">info@goodmile.org</a>. Payment details are shared directly with approved customers only.</p>
+            <p className="notice"><strong>Shipper packet.</strong> Our company profile, W&#8209;9 and authority documents are available to shippers on request at <a href="mailto:info@goodmile.org">info@goodmile.org</a>. Payment details are shared directly with approved customers only.</p>
           </div>
         </div>
       </section>

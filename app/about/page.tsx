@@ -34,7 +34,7 @@ export default function AboutPage() {
             <div className="eyebrow">What that means for you</div>
             <h2>What we bring to every load</h2>
           </div>
-          <div className="grid">
+          <div className="grid cols-5">
             <div className="card">
               <h3>Real trucking background</h3>
               <p>Decisions are made by people who have managed freight from the carrier’s side.</p>

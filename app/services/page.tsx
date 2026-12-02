@@ -13,8 +13,8 @@ export default function ServicesPage() {
       <section className="page-hero">
         <div className="container stack">
           <div className="eyebrow">Services</div>
-          <h1>Refrigerated and dry van first, with capacity for more</h1>
-          <p className="lede">Good Mile is a full-service freight brokerage. Our core expertise is temperature-controlled and dry van truckload freight.</p>
+          <h1>Refrigerated and dry van, first</h1>
+          <p className="lede">Good Mile is a full-service freight brokerage. Our core expertise is temperature-controlled and dry van truckload freight, with capacity for more when you need it.</p>
         </div>
       </section>
       <section className="section">
@@ -64,7 +64,7 @@ export default function ServicesPage() {
             <h2>Other ways we can move your freight</h2>
             <p className="lede">These modes are sourced based on your needs and available capacity.</p>
           </div>
-          <div className="grid">
+          <div className="grid cols-5">
             <div className="card">
               <h3>Flatbed / Open Deck</h3>
               <p>Open-deck capacity for freight that loads from the side or top.</p>

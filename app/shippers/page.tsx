@@ -13,7 +13,7 @@ export default function ShippersPage() {
       <section className="page-hero">
         <div className="container stack">
           <div className="eyebrow">For shippers</div>
-          <h1>A brokerage that understands both sides of the dock</h1>
+          <h1>We know both sides of the dock</h1>
           <p className="lede">Refrigerated and dry van freight, arranged by people with more than 20 years of carrier-side trucking experience.</p>
         </div>
       </section>
@@ -23,7 +23,7 @@ export default function ShippersPage() {
             <div className="eyebrow">What you get</div>
             <h2>How we work with shippers</h2>
           </div>
-          <div className="grid">
+          <div className="grid cols-3">
             <div className="card">
               <h3>Reefer and dry van first</h3>
               <p>Our deepest experience and strongest carrier relationships are in refrigerated and dry van truckload freight.</p>
