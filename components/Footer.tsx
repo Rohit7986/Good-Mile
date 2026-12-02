@@ -55,6 +55,12 @@ export default function Footer() {
             <Link href="/privacy#accessibility">Accessibility</Link>
           </nav>
         </div>
+        <div className="credit">
+          Powered by{" "}
+          <a href="https://itsinc.ca/" target="_blank" rel="noopener">
+            Impeccable Technology Solutions Inc
+          </a>
+        </div>
       </div>
     </footer>
   );

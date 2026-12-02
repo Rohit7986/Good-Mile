@@ -426,3 +426,7 @@ p, li { text-wrap: pretty; }
   .card:hover, .svc:hover, .btn:hover { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Footer credit */
+.site-footer .credit { margin-top: 20px; font-size: 14px; text-align: center; color: var(--on-navy); }
+.site-footer .credit a { text-decoration: underline; padding: 4px 0; }
