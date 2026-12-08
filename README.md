@@ -80,3 +80,9 @@ Photos are in `public/img/`. They come from Unsplash and are used under the Unsp
 ## Forms (temporary email delivery)
 
 The Request a Quote, Contact and Carrier inquiry forms are emailed to the address in `lib/site.ts` (`formsTo`) through FormSubmit (formsubmit.co), a third-party service. The first submission sends an activation email to that address; forms deliver only after the link in it is clicked. Attached files are not sent (the email shows the file name only). The Track a Load forms and the Shipper Login form send nothing by design. Replace `lib/sendForm.ts` with our own backend when it exists.
+
+## Client feedback, 8 December 2026
+
+- **Freight Security is no longer a separate page.** Its content (the ten checks and "What screening can and cannot do") is a section of the Shippers page, `/shippers#freight-security`. The menu and footer items were removed and `/freight-security` redirects there (`next.config.ts`). `public/img/hero-security.jpg` is now unused.
+- **The nine "How we work with shippers" cards are links** to the matching page or section.
+- **"Verify with FMCSA" buttons** open the FMCSA SAFER company search in a new tab (`fmcsaSnapshot` in `lib/site.ts`) instead of the SAFER home page. A direct link to Good Mile's own record is noted there but not used, because the record showed "Not authorized" on this date.

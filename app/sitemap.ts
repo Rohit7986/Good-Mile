@@ -6,7 +6,6 @@ const paths = [
   "/shippers",
   "/services",
   "/request-a-quote",
-  "/freight-security",
   "/carriers",
   "/about",
   "/verify",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Good Mile Inc. | Brokerage Built on Carrier Experience",
@@ -86,7 +87,7 @@ export default function AboutPage() {
               </div>
             </dl>
             <div className="actions">
-              <a className="btn btn-navy" href="https://safer.fmcsa.dot.gov/" rel="noopener">Verify with FMCSA</a>
+              <a className="btn btn-navy" href={site.fmcsaSnapshot} target="_blank" rel="noopener">Verify with FMCSA</a>
               <Link className="text-link" href="/verify">Verify Good Mile</Link>
             </div>
           </div>

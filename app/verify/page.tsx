@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Verify Good Mile Inc. | USDOT and MC Details",
@@ -69,8 +70,8 @@ export default function VerifyPage() {
             <div className="panel stack">
               <h2 style={{ fontSize: "28px" }}>Verify with official sources</h2>
               <p style={{ color: "var(--muted)" }}>Do not rely on our word alone. Search our USDOT or MC number on the federal systems.</p>
-              <a className="btn btn-navy" href="https://li-public.fmcsa.dot.gov/" rel="noopener">Verify with FMCSA Licensing &amp; Insurance</a>
-              <a className="btn btn-outline" href="https://safer.fmcsa.dot.gov/" rel="noopener">View FMCSA SAFER record</a>
+              <a className="btn btn-navy" href="https://li-public.fmcsa.dot.gov/" target="_blank" rel="noopener">Verify with FMCSA Licensing &amp; Insurance</a>
+              <a className="btn btn-outline" href={site.fmcsaSnapshot} target="_blank" rel="noopener">View FMCSA SAFER record</a>
               <Link className="btn btn-outline" href="/contact">Contact Good Mile</Link>
             </div>
             <p className="notice"><strong>Shipper packet.</strong> Our company profile, W&#8209;9 and authority documents are available to shippers on request at <a href="mailto:info@goodmile.org">info@goodmile.org</a>. Payment details are shared directly with approved customers only.</p>

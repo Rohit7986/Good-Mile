@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { site } from "@/lib/site";
 import StaticForm from "@/components/StaticForm";
 
 export const metadata: Metadata = {
@@ -119,7 +120,7 @@ export default function HomePage() {
               </div>
             </dl>
             <div className="actions">
-              <a className="btn btn-primary" href="https://safer.fmcsa.dot.gov/" rel="noopener">Verify with FMCSA</a>
+              <a className="btn btn-primary" href={site.fmcsaSnapshot} target="_blank" rel="noopener">Verify with FMCSA</a>
               <Link className="text-link" href="/verify" style={{ color: "#fff" }}>Verify Good Mile</Link>
             </div>
           </div>
@@ -255,7 +256,7 @@ export default function HomePage() {
             <h2>Every carrier is reviewed before your freight is tendered</h2>
             <p className="lede">Good Mile reviews carrier authority, insurance, safety information, identity, fraud indicators, and compliance before tendering customer freight. Screening standards are applied alongside shipment visibility and ongoing operational monitoring.</p>
             <div>
-              <Link className="btn btn-navy" href="/freight-security">View freight security standards</Link>
+              <Link className="btn btn-navy" href="/shippers#freight-security">View freight security standards</Link>
             </div>
           </div>
           <ul className="check-list ">

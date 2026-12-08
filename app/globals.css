@@ -441,3 +441,13 @@ p, li { text-wrap: pretty; }
 .page-hero.hero-about { --hero-img: url("/img/hero-about.jpg"); }
 .page-hero.hero-verify { --hero-img: url("/img/hero-verify.jpg"); }
 .page-hero.hero-contact { --hero-img: url("/img/hero-contact.jpg"); }
+
+/* Clickable cards (Shippers page) */
+a.card-link { text-decoration: none; color: inherit; cursor: pointer; }
+a.card-link h3 { color: var(--navy); }
+a.card-link .card-cta { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue-dark); }
+a.card-link .card-cta::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg) translateY(-1px); transition: margin-left 0.2s ease; }
+a.card-link:hover { border-color: var(--blue); }
+a.card-link:hover .card-cta::after { margin-left: 13px; }
+a.card-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+#freight-security, #more { scroll-margin-top: 96px; }

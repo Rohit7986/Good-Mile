@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      // Freight Security moved into the Shippers page.
+      { source: "/freight-security", destination: "/shippers#freight-security", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;
