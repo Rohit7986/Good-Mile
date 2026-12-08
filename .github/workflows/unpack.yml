@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/unpack.yml']
+    paths: ['.github/workflows/unpack.yml', '.github/patch.py']
 permissions:
   contents: write
 jobs:
@@ -11,14 +11,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack the site to the repository root
+      - name: Apply website updates
         run: |
-          test -f good-mile-nextjs.zip || { echo "Zip not found, nothing to do"; exit 0; }
-          unzip -q good-mile-nextjs.zip -d _unpacked
-          cp -a _unpacked/good-mile-web/. .
-          rm -rf _unpacked good-mile-nextjs.zip
+          changed=0
+          if [ -f .github/patch.py ]; then
+            python3 .github/patch.py
+            rm .github/patch.py
+            changed=1
+          fi
+          if [ -f good-mile-nextjs.zip ]; then
+            unzip -q good-mile-nextjs.zip -d _unpacked
+            cp -a _unpacked/good-mile-web/. .
+            rm -rf _unpacked good-mile-nextjs.zip
+            changed=1
+          fi
+          if [ "$changed" = 0 ]; then echo "Nothing to do"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Unpack the Next.js website to the repository root"
+          git commit -m "Apply website update"
           git push
