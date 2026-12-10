@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
+
+/*
+ * Quick check before admin pages render: no session cookie means straight to the login page.
+ * This is only a shortcut. The real check (valid session, staff role, active account)
+ * runs on the server in lib/staff-session.ts for every page and action.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/admin/login") return NextResponse.next();
+  if (!getSessionCookie(request)) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/admin", "/admin/:path*"],
+};

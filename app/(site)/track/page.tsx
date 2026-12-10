@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import StaticForm from "@/components/StaticForm";
+import { Suspense } from "react";
+import TrackLookup from "@/components/TrackLookup";
 
 export const metadata: Metadata = {
   title: "Track a Load | Good Mile Inc.",
@@ -21,20 +22,11 @@ export default function TrackPage() {
       </section>
       <section className="section section-mist">
         <div className="container split split-top">
-          <StaticForm className="track-form" style={{ border: "1px solid var(--line)" }} notice="This form is not connected to a server yet. Nothing was sent. Please call (916) 743-0050 or email dispatch@goodmile.org for now.">
-            <h2>Shipment lookup</h2>
-            <div className="row">
-              <div className="field grow">
-                <label htmlFor="trk">Good Mile tracking number</label>
-                <input id="trk" name="tracking" type="text" placeholder="e.g. GM-7K4Q-92XD" required />
-              </div>
-              <div className="field">
-                <label htmlFor="zip">Destination ZIP</label>
-                <input id="zip" name="zip" type="text" inputMode="numeric" placeholder="ZIP" required />
-              </div>
-              <button className="btn btn-navy" type="submit">Track</button>
-            </div>
-          </StaticForm>
+          <div className="stack">
+            <Suspense fallback={<div className="track-form" style={{ minHeight: 160 }} />}>
+              <TrackLookup />
+            </Suspense>
+          </div>
           <div className="stack">
             <h2>What you will see</h2>
             <ul className="check-list ">

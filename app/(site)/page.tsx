@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
-import StaticForm from "@/components/StaticForm";
 
 export const metadata: Metadata = {
   title: "Good Mile Inc. | Freight Brokerage, Refrigerated and Dry Van",
@@ -82,20 +81,16 @@ export default function HomePage() {
             </svg>
           </span>
           <h2>Track your shipment</h2>
-          <p>Enter your tracking number and destination ZIP.</p>
-          <StaticForm className="stack-sm" notice="This form is not connected to a server yet. Nothing was sent. Please call (916) 743-0050 or email dispatch@goodmile.org for now.">
+          <p>Enter your tracking number. You will confirm the destination ZIP on the next page.</p>
+          <form className="stack-sm" action="/track" method="get">
             <div className="field">
               <label htmlFor="trk">Good Mile tracking number</label>
-              <input id="trk" name="tracking" type="text" placeholder="e.g. GM-7K4Q-92XD" required />
-            </div>
-            <div className="field">
-              <label htmlFor="zip">Destination ZIP</label>
-              <input id="zip" name="zip" type="text" inputMode="numeric" placeholder="ZIP" required />
+              <input id="trk" name="n" type="text" placeholder="e.g. GM-7K4Q-92XD" required autoComplete="off" autoCapitalize="characters" spellCheck={false} />
             </div>
             <div>
               <button className="btn btn-white" type="submit">Track</button>
             </div>
-          </StaticForm>
+          </form>
         </div>
         <div className="band-dark">
           <div className="stack" style={{ maxWidth: "640px" }}>
