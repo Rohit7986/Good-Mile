@@ -18,6 +18,7 @@ import { clientIp, getStaff, requireStaff } from "@/lib/staff-session";
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: string; at?: number; values?: Record<string, string> } | null;
 
 function values(fd: FormData): Record<string, string> {
+  // Passwords are never sent back to the browser.
   const out: Record<string, string> = {};
   fd.forEach((v, k) => {
     if (typeof v === "string" && !k.startsWith("$")) out[k] = v;
@@ -139,4 +140,37 @@ export async function updateCompanyAction(id: string, _: FormState, fd: FormData
   }
   revalidatePath("/admin", "layout");
   return { ok: "Saved.", at: Date.now() };
+}
+
+/* ---------- One-time admin setup ---------- */
+
+export async function setupAdminAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { createHash } = await import("node:crypto");
+  const { setupAdmin, setupAvailableFor } = await import("@/lib/setup");
+  const { allowLookup } = await import("@/lib/tracking");
+  const name = String(fd.get("name") ?? "").trim();
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  const confirm = String(fd.get("confirm") ?? "");
+  const v = { name, email };
+  const db = await getDb();
+  const ip = (await clientIp()) ?? "unknown";
+  if (!(await allowLookup(db, "setup:" + createHash("sha256").update(ip).digest("hex").slice(0, 32), 5, 10))) {
+    return { error: "Too many attempts. Please wait 10 minutes.", values: v };
+  }
+  const fieldErrors: Record<string, string> = {};
+  if (!name) fieldErrors.name = "Your name is required";
+  if (password.length < 12) fieldErrors.password = "At least 12 characters";
+  else if (password !== confirm) fieldErrors.confirm = "Passwords do not match";
+  if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields.", fieldErrors, values: v };
+  if (!(await setupAvailableFor(email))) {
+    return { error: "Admin setup is not available for this email. If you already set it up, sign in instead.", values: v };
+  }
+  try {
+    await setupAdmin({ name, email, password });
+  } catch (e) {
+    console.error(e);
+    return { error: "Could not create the account. Please try again.", values: v };
+  }
+  redirect("/admin/login?setup=1");
 }

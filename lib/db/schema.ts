@@ -324,6 +324,14 @@ export const auditEvents = pgTable(
   (t) => [index("audit_entity_idx").on(t.entityType, t.entityId), index("audit_created_idx").on(t.createdAt)],
 );
 
+/* ---------------- App settings (e.g. the login signing secret when none is set in the environment) ---------------- */
+
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  createdAt: createdAt(),
+});
+
 /* ---------------- Public lookup rate limiting ---------------- */
 
 export const lookupLimits = pgTable(
@@ -350,4 +358,5 @@ export const schema = {
   carrierInquiries,
   auditEvents,
   lookupLimits,
+  appSettings,
 };

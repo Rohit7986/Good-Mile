@@ -9,6 +9,8 @@ import { can } from "@/lib/permissions";
 import { addShipmentEvent, createShipment, getShipmentForStaff, PermissionError, updateShipment, ValidationError } from "@/lib/shipments";
 import { allowLookup, generateTrackingToken, lookupPublicTracking, normalizeToken } from "@/lib/tracking";
 import { parseLocalDateTime, toLocalInput } from "@/lib/time";
+
+const inHours = (h: number) => toLocalInput(new Date(Date.now() + h * 3600 * 1000));
 import { createStaffUser } from "@/lib/users";
 
 let db: DB;
@@ -64,8 +66,8 @@ describe("tracking numbers", () => {
 describe("public tracking", () => {
   it("returns only approved public fields", async () => {
     const s = await createShipment(db, dispatch, base);
-    await addShipmentEvent(db, dispatch, s.id, { status: "In Transit", occurredAt: "2026-12-10T08:00", city: "Redding", state: "CA", lat: "40.5862", lng: "-122.3917", eta: "2026-12-11T09:00", customerNote: "On schedule", internalNote: "Driver says reefer fine", visibility: "customer" });
-    await addShipmentEvent(db, dispatch, s.id, { status: "In Transit", occurredAt: "2026-12-10T09:00", internalNote: "HIDDEN internal event", visibility: "internal" });
+    await addShipmentEvent(db, dispatch, s.id, { status: "In Transit", occurredAt: inHours(2), city: "Redding", state: "CA", lat: "40.5862", lng: "-122.3917", eta: inHours(30), customerNote: "On schedule", internalNote: "Driver says reefer fine", visibility: "customer" });
+    await addShipmentEvent(db, dispatch, s.id, { status: "In Transit", occurredAt: inHours(3), internalNote: "HIDDEN internal event", visibility: "internal" });
 
     const r = await lookupPublicTracking(db, s.trackingToken, "97218");
     expect(r).not.toBeNull();
@@ -132,11 +134,11 @@ describe("validation", () => {
 describe("history and audit", () => {
   it("keeps every event and records who changed what", async () => {
     const s = await createShipment(db, dispatch, base);
-    await addShipmentEvent(db, dispatch, s.id, { status: "Loaded", occurredAt: "2026-12-10T06:00", city: "Fresno", state: "CA" });
-    await addShipmentEvent(db, dispatch, s.id, { status: "Delayed / Exception", occurredAt: "2026-12-10T10:00", city: "Weed", state: "CA", customerNote: "Chain control on I-5" });
+    await addShipmentEvent(db, dispatch, s.id, { status: "Loaded", occurredAt: inHours(1), city: "Fresno", state: "CA" });
+    await addShipmentEvent(db, dispatch, s.id, { status: "Delayed / Exception", occurredAt: inHours(4), city: "Weed", state: "CA", customerNote: "Chain control on I-5" });
     let r = await lookupPublicTracking(db, s.trackingToken, "97218");
     expect(r!.notice).toBe("Chain control on I-5");
-    await addShipmentEvent(db, dispatch, s.id, { status: "Delivered", occurredAt: "2026-12-11T09:00", city: "Portland", state: "OR" });
+    await addShipmentEvent(db, dispatch, s.id, { status: "Delivered", occurredAt: inHours(30), city: "Portland", state: "OR" });
     r = await lookupPublicTracking(db, s.trackingToken, "97218");
     expect(r!.events.map((e) => e.status)).toEqual(["Pickup Scheduled", "Loaded", "Delayed / Exception", "Delivered"]);
     expect(r!.notice).toBeNull();
@@ -184,5 +186,25 @@ describe("Pacific time", () => {
     expect(parseLocalDateTime("2026-07-01T09:00")!.toISOString()).toBe("2026-07-01T16:00:00.000Z");
     expect(parseLocalDateTime("2026-12-01T09:00")!.toISOString()).toBe("2026-12-01T17:00:00.000Z");
     expect(toLocalInput(new Date("2026-12-01T17:00:00Z"))).toBe("2026-12-01T09:00");
+  });
+});
+
+describe("live setup", () => {
+  it("keeps one login secret in the database and reuses it", async () => {
+    const { appSettings } = await import("@/lib/db");
+    const rows = await db.select().from(appSettings);
+    expect(rows.filter((r) => r.key === "auth_secret")).toHaveLength(1);
+    expect(rows[0].value).toMatch(/^[0-9a-f]{96}$/);
+  });
+
+  it("lets only approved emails set up an admin, once each", async () => {
+    const { setupAvailableFor, setupAdmin } = await import("@/lib/setup");
+    expect(await setupAvailableFor("someone@else.com")).toBe(false);
+    expect(await setupAvailableFor("Rohit@ITSinc.ca")).toBe(true);
+    await setupAdmin({ name: "Rohit", email: "rohit@itsinc.ca", password: "a-long-test-password" });
+    expect(await setupAvailableFor("rohit@itsinc.ca")).toBe(false);
+    const auth = await getAuth();
+    const ok = await auth.api.signInEmail({ body: { email: "rohit@itsinc.ca", password: "a-long-test-password" } });
+    expect((ok.user as { role?: string }).role).toBe("super_admin");
   });
 });
