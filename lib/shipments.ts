@@ -200,7 +200,8 @@ export async function createShipment(db: DB, actor: Actor, data: Record<string, 
       await db.insert(shipmentEvents).values({
         shipmentId: row.id,
         status: row.status,
-        occurredAt: new Date(),
+        // Whole minute, like times typed by staff, so a same-minute update sorts after this one.
+        occurredAt: new Date(Math.floor(Date.now() / 60000) * 60000),
         city: row.originCity,
         state: row.originState,
         customerNote: "Shipment created",

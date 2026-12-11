@@ -8,6 +8,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
  * Map tiles: OpenFreeMap (OpenStreetMap data), no API key needed. Swap the style URL to change provider.
  */
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
+const WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
 
 export default function TrackingMap({ lat, lng, label }: { lat: number; lng: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,6 +21,8 @@ export default function TrackingMap({ lat, lng, label }: { lat: number; lng: num
       try {
         const maplibre = await import("maplibre-gl");
         if (cancelled || !ref.current) return;
+        // The bundler does not copy MapLibre's worker, so it is served from /public (copied from node_modules/maplibre-gl/dist).
+        maplibre.setWorkerUrl(WORKER_URL);
         const m = new maplibre.Map({
           container: ref.current,
           style: STYLE,

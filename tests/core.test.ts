@@ -208,3 +208,14 @@ describe("live setup", () => {
     expect((ok.user as { role?: string }).role).toBe("super_admin");
   });
 });
+
+describe("timeline order", () => {
+  it("shows an update posted in the same minute after 'Shipment created'", async () => {
+    const s = await createShipment(db, dispatch, base);
+    await addShipmentEvent(db, dispatch, s.id, { status: "In Transit", occurredAt: toLocalInput(new Date()), city: "Redding", state: "CA" });
+    const r = await lookupPublicTracking(db, s.trackingToken, "97218");
+    expect(r!.events.map((e) => e.status)).toEqual(["Pickup Scheduled", "In Transit"]);
+    const staff = await getShipmentForStaff(db, dispatch, s.id);
+    expect(staff!.events.map((e) => e.status)).toEqual(["In Transit", "Pickup Scheduled"]);
+  });
+});

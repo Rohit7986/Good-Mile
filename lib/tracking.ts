@@ -62,7 +62,7 @@ export async function lookupPublicTracking(db: DB, tokenInput: string, zipInput:
     .select()
     .from(shipmentEvents)
     .where(and(eq(shipmentEvents.shipmentId, s.id), eq(shipmentEvents.visibility, "customer")))
-    .orderBy(asc(shipmentEvents.occurredAt));
+    .orderBy(asc(shipmentEvents.occurredAt), asc(shipmentEvents.createdAt));
 
   const hasLocation = s.lastCity || s.lastLat !== null;
   return {
