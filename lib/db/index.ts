@@ -36,7 +36,10 @@ async function createDb(): Promise<DB> {
 
   const { Pool } = await import("pg");
   const { drizzle } = await import("drizzle-orm/node-postgres");
-  const pool = new Pool({ connectionString: url, max: 5 });
+  // Neon closes idle connections; drop ours first so a request never gets a dead one,
+  // and never let a connection dropped in the background crash the server.
+  const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000, keepAlive: true });
+  pool.on("error", (err) => console.error("Database connection dropped (will reconnect):", err.message));
   return drizzle(pool, { schema }) as unknown as DB;
 }
 

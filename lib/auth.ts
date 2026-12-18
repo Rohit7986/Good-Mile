@@ -19,12 +19,22 @@ import { siteUrls } from "@/lib/urls";
  */
 async function loadSecret(db: DB): Promise<string> {
   if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET;
-  await db
-    .insert(appSettings)
-    .values({ key: "auth_secret", value: randomBytes(48).toString("hex") })
-    .onConflictDoNothing();
-  const [row] = await db.select().from(appSettings).where(eq(appSettings.key, "auth_secret")).limit(1);
-  return row.value;
+  // Errors here are re-thrown without the query parameters, so the secret never reaches the logs.
+  const read = async () => (await db.select().from(appSettings).where(eq(appSettings.key, "auth_secret")).limit(1))[0]?.value;
+  try {
+    const existing = await read();
+    if (existing) return existing;
+    await db
+      .insert(appSettings)
+      .values({ key: "auth_secret", value: randomBytes(48).toString("hex") })
+      .onConflictDoNothing();
+    const created = await read();
+    if (!created) throw new Error("auth secret missing after insert");
+    return created;
+  } catch (e) {
+    const cause = (e as { cause?: { message?: string } }).cause?.message ?? (e as Error).message?.split("\n")[0];
+    throw new Error(`Could not load the login signing secret: ${cause}`);
+  }
 }
 
 function buildAuth(db: DB, secret: string) {
@@ -69,7 +79,13 @@ const globalForAuth = globalThis as unknown as { __goodMileAuth?: Promise<Auth> 
 
 export function getAuth(): Promise<Auth> {
   if (!globalForAuth.__goodMileAuth) {
-    globalForAuth.__goodMileAuth = getDb().then(async (db) => buildAuth(db, await loadSecret(db)));
+    const p = getDb().then(async (db) => buildAuth(db, await loadSecret(db)));
+    // A failure (for example a dropped database connection) must not be remembered:
+    // forget it so the next request tries again.
+    p.catch(() => {
+      if (globalForAuth.__goodMileAuth === p) globalForAuth.__goodMileAuth = undefined;
+    });
+    globalForAuth.__goodMileAuth = p;
   }
   return globalForAuth.__goodMileAuth;
 }
