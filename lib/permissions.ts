@@ -14,13 +14,16 @@ export type Permission =
   | "staff.manage"
   | "audit.read"
   | "leads.read" // quote requests, carrier inquiries, contact messages
-  | "leads.write";
+  | "leads.write"
+  | "documents.read"
+  | "documents.write" // any document type
+  | "documents.invoices"; // invoices only (accounting)
 
 const MATRIX: Record<(typeof STAFF_ROLES)[number], Permission[]> = {
-  super_admin: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "staff.manage", "audit.read", "leads.read", "leads.write"],
-  dispatch: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "leads.read", "leads.write"],
-  accounting: ["shipments.read", "rates.read", "companies.read", "leads.read"],
-  read_only: ["shipments.read", "companies.read", "leads.read"],
+  super_admin: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "staff.manage", "audit.read", "leads.read", "leads.write", "documents.read", "documents.write", "documents.invoices"],
+  dispatch: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "leads.read", "leads.write", "documents.read", "documents.write", "documents.invoices"],
+  accounting: ["shipments.read", "rates.read", "companies.read", "leads.read", "documents.read", "documents.invoices"],
+  read_only: ["shipments.read", "companies.read", "leads.read", "documents.read"],
 };
 
 export const ROLE_LABELS: Record<string, string> = {

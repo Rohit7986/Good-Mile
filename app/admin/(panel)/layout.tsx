@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import { signOutAction } from "@/app/admin/actions";
-import { ROLE_LABELS } from "@/lib/permissions";
+import { can, ROLE_LABELS } from "@/lib/permissions";
 import { requireStaff } from "@/lib/staff-session";
 
 export const instant = false;
@@ -15,6 +15,12 @@ const LINKS = [
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/audit", label: "Audit log" },
 ];
+
+async function Nav() {
+  const staff = await requireStaff();
+  const links = can(staff.role, "staff.manage") ? [...LINKS, { href: "/admin/users", label: "Staff users" }] : LINKS;
+  return <AdminNav links={links} />;
+}
 
 async function WhoAmI() {
   const staff = await requireStaff();
@@ -38,7 +44,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <img src="/img/good-mile-logo-reversed.png" alt="Good Mile" />
           <span>Operations</span>
         </div>
-        <AdminNav links={LINKS} />
+        <Suspense fallback={<AdminNav links={LINKS} />}>
+          <Nav />
+        </Suspense>
         <Suspense fallback={<div className="who" />}>
           <WhoAmI />
         </Suspense>

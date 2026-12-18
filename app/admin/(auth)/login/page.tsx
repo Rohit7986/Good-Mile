@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import LoginForm from "@/components/admin/LoginForm";
 import SetupDoneNotice from "@/components/admin/SetupDoneNotice";
@@ -27,6 +28,9 @@ export default function AdminLoginPage() {
           <SetupDoneNotice />
         </Suspense>
         <LoginForm />
+        <p style={{ marginTop: 18, fontSize: 14 }}>
+          <Link href="/admin/forgot">Forgot your password?</Link>
+        </p>
       </div>
     </main>
   );

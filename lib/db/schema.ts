@@ -78,6 +78,7 @@ export const user = pgTable(
     role: text("role").notNull().default("shipper_user"),
     companyId: text("company_id").references(() => companies.id),
     status: text("status").notNull().default("active"), // active | disabled
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -385,6 +386,26 @@ export const lookupLimits = pgTable(
   (t) => [uniqueIndex("lookup_limits_key_window").on(t.key, t.windowStart)],
 );
 
+/* ---------------- One-time links: invite (set first password) and password reset ----------------
+ * Only a SHA-256 hash of the token is stored. A link works once and expires.
+ */
+export const accessTokens = pgTable(
+  "access_tokens",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    purpose: text("purpose").notNull(), // invite | reset
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("access_tokens_user_idx").on(t.userId)],
+);
+
 export const schema = {
   companies,
   user,
@@ -401,4 +422,5 @@ export const schema = {
   auditEvents,
   lookupLimits,
   appSettings,
+  accessTokens,
 };

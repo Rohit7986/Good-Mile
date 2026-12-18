@@ -12,7 +12,11 @@ export function emailConfigured() {
   return Boolean(process.env.SENDGRID_API_KEY);
 }
 
-export async function sendEmail(msg: { to: string[]; subject: string; text: string; replyTo?: string }): Promise<EmailResult> {
+/**
+ * `personal: true` is for mail meant for one person (invite and password links):
+ * it always goes to exactly `to`, never redirected by NOTIFY_ONLY or copied by NOTIFY_EXTRA.
+ */
+export async function sendEmail(msg: { to: string[]; subject: string; text: string; replyTo?: string; personal?: boolean }): Promise<EmailResult> {
   const key = process.env.SENDGRID_API_KEY;
   if (!key) return { ok: false, error: "Email is not set up yet (SENDGRID_API_KEY missing)." };
   const list = (v?: string) =>
@@ -24,7 +28,8 @@ export async function sendEmail(msg: { to: string[]; subject: string; text: stri
   // e.g. while the goodmile.org mailboxes are not set up yet.
   const only = list(process.env.NOTIFY_ONLY);
   const extra = list(process.env.NOTIFY_EXTRA);
-  const to = [...new Set((only.length ? only : [...msg.to, ...extra]).map((e) => e.toLowerCase()))];
+  const recipients = msg.personal ? msg.to : only.length ? only : [...msg.to, ...extra];
+  const to = [...new Set(recipients.map((e) => e.toLowerCase()))];
   if (to.length === 0) return { ok: false, error: "No recipients." };
   try {
     const res = await fetch("https://api.sendgrid.com/v3/mail/send", {

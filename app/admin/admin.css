@@ -103,3 +103,20 @@ a.kpi:hover { border-color: var(--blue); }
   .adm-grid { grid-template-columns: 1fr; }
   .dl { grid-template-columns: 1fr; }
 }
+
+/* Shipment documents */
+.doc-list { list-style: none; margin: 0; padding: 0; }
+.doc-list li { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #EEF2F1; }
+.doc-list li:first-child { padding-top: 0; }
+.doc-list li:last-child { border-bottom: 0; }
+.doc-main { min-width: 0; flex: 1 1 260px; }
+.doc-name { margin-top: 6px; font-weight: 600; overflow-wrap: anywhere; }
+.doc-name a { text-decoration: none; }
+.doc-actions { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.doc-del summary { list-style: none; cursor: pointer; }
+.doc-del summary::-webkit-details-marker { display: none; }
+.doc-del form { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+.doc-del-btn { background: #A11E1E; color: #fff; }
+.doc-del-btn:hover { background: #7A1F1F; color: #fff; }
+.adm .doc-upload { gap: 14px; }
+.doc-upload input[type="file"] { padding: 8px; }

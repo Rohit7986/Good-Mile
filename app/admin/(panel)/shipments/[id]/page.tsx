@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import DocumentsPanel from "@/components/admin/DocumentsPanel";
 import EventForm from "@/components/admin/EventForm";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { addEventAction } from "@/app/admin/actions";
@@ -69,6 +70,9 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
               <h2>Post an update</h2>
               <EventForm action={addEventAction.bind(null, s.id)} currentStatus={s.status} now={toLocalInput(new Date())} />
             </div>
+          )}
+          {can(staff.role, "documents.read") && (
+            <DocumentsPanel shipmentId={s.id} staff={staff} error={typeof sp.docError === "string" ? sp.docError : undefined} deleted={!!sp.docDeleted} />
           )}
           <div className="adm-panel">
             <h2>Timeline</h2>

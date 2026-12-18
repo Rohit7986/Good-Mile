@@ -6,9 +6,11 @@ import { getSessionCookie } from "better-auth/cookies";
  * This is only a shortcut. The real check (valid session, staff role, active account)
  * runs on the server in lib/staff-session.ts for every page and action.
  */
+const PUBLIC = new Set(["/admin/login", "/admin/setup", "/admin/forgot", "/admin/set-password"]);
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/admin/login" || pathname === "/admin/setup") return NextResponse.next();
+  if (PUBLIC.has(pathname)) return NextResponse.next();
   if (!getSessionCookie(request)) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
