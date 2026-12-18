@@ -207,6 +207,16 @@ describe("live setup", () => {
     const ok = await auth.api.signInEmail({ body: { email: "rohit@itsinc.ca", password: "a-long-test-password" } });
     expect((ok.user as { role?: string }).role).toBe("super_admin");
   });
+
+  it("gives a read-only setup email the read-only role", async () => {
+    const { setupAvailableFor, setupAdmin } = await import("@/lib/setup");
+    expect(await setupAvailableFor("rohit7986477@gmail.com")).toBe(true);
+    await setupAdmin({ name: "Rohit RO", email: "Rohit7986477@gmail.com", password: "another-long-password" });
+    expect(await setupAvailableFor("rohit7986477@gmail.com")).toBe(false);
+    const auth = await getAuth();
+    const ok = await auth.api.signInEmail({ body: { email: "rohit7986477@gmail.com", password: "another-long-password" } });
+    expect((ok.user as { role?: string }).role).toBe("read_only");
+  });
 });
 
 describe("timeline order", () => {
