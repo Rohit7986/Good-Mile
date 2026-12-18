@@ -18,6 +18,13 @@ const LABELS: Record<string, string> = {
   "auth.login": "Signed in",
   "auth.logout": "Signed out",
   "auth.login_failed": "Failed sign-in",
+  "quote.submit": "Quote request received",
+  "quote.update": "Updated quote request",
+  "quote.convert": "Converted quote to shipment",
+  "carrier.submit": "Carrier inquiry received",
+  "carrier.update": "Updated carrier inquiry",
+  "message.submit": "Message received",
+  "message.update": "Updated message",
 };
 
 function summary(before: unknown, after: unknown) {
@@ -59,7 +66,7 @@ export default async function AuditPage() {
                   <td>{r.actorEmail ?? <span className="muted">System</span>}</td>
                   <td>{LABELS[r.action] ?? r.action}</td>
                   <td>
-                    {r.entityType === "shipment" && r.entityId ? <Link href={`/admin/shipments/${r.entityId}`}>Shipment</Link> : r.entityType === "company" && r.entityId ? <Link href={`/admin/customers/${r.entityId}`}>Customer</Link> : r.entityType}
+                    {r.entityType === "shipment" && r.entityId ? <Link href={`/admin/shipments/${r.entityId}`}>Shipment</Link> : r.entityType === "company" && r.entityId ? <Link href={`/admin/customers/${r.entityId}`}>Customer</Link> : r.entityType === "quote" && r.entityId ? <Link href={`/admin/quotes/${r.entityId}`}>Quote</Link> : r.entityType === "carrier_inquiry" && r.entityId ? <Link href={`/admin/carrier-inquiries/${r.entityId}`}>Carrier inquiry</Link> : r.entityType === "message" && r.entityId ? <Link href={`/admin/messages/${r.entityId}`}>Message</Link> : r.entityType}
                   </td>
                   <td className="muted" style={{ fontSize: 13, maxWidth: 420 }}>{summary(r.before, r.after)}</td>
                 </tr>

@@ -174,3 +174,58 @@ export async function setupAdminAction(_: FormState, fd: FormData): Promise<Form
   }
   redirect("/admin/login?setup=1");
 }
+
+/* ---------- Quotes, carrier inquiries, messages ---------- */
+
+export async function updateQuoteAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { updateQuote } = await import("@/lib/leads");
+  const staff = await requireStaff("leads.write");
+  const v = values(fd);
+  try {
+    await updateQuote(await getDb(), staff, id, v);
+  } catch (e) {
+    return fail(e, v);
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: "Saved.", at: Date.now() };
+}
+
+export async function convertQuoteAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { convertQuoteToShipment } = await import("@/lib/leads");
+  const staff = await requireStaff("shipments.write");
+  const v = values(fd);
+  let shipmentId: string;
+  try {
+    shipmentId = (await convertQuoteToShipment(await getDb(), staff, id, v.companyId || null)).id;
+  } catch (e) {
+    return fail(e, v);
+  }
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/shipments/${shipmentId}/edit`);
+}
+
+export async function updateCarrierInquiryAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { updateCarrierInquiry } = await import("@/lib/leads");
+  const staff = await requireStaff("leads.write");
+  const v = values(fd);
+  try {
+    await updateCarrierInquiry(await getDb(), staff, id, v);
+  } catch (e) {
+    return fail(e, v);
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: "Saved.", at: Date.now() };
+}
+
+export async function updateMessageAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  const { updateMessage } = await import("@/lib/leads");
+  const staff = await requireStaff("leads.write");
+  const v = values(fd);
+  try {
+    await updateMessage(await getDb(), staff, id, v);
+  } catch (e) {
+    return fail(e, v);
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: "Saved.", at: Date.now() };
+}

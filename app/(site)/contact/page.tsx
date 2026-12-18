@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import StaticForm from "@/components/StaticForm";
+import PublicForm from "@/components/PublicForm";
+import { submitContactAction } from "@/app/(site)/form-actions";
 
 export const metadata: Metadata = {
   title: "Contact Good Mile Inc.",
@@ -52,7 +53,7 @@ export default function ContactPage() {
             <p className="notice">Need a price on a load? The <Link href="/request-a-quote">quote form</Link> gets the details to dispatch fastest.</p>
           </div>
           <div className="form-card">
-            <StaticForm className="form" subject="Good Mile website: contact message" success="Thank you. Your message was sent. We will get back to you shortly." notice="Sorry, your message could not be sent. Please call (916) 743-0050 or email info@goodmile.org.">
+            <PublicForm action={submitContactAction} recaptchaAction="contact" success="Thank you. Your message was received. We will get back to you shortly.">
               <fieldset>
                 <legend>Send a message</legend>
                 <div className="fields">
@@ -92,7 +93,7 @@ export default function ContactPage() {
               <div>
                 <button className="btn btn-primary" type="submit">Send message</button>
               </div>
-            </StaticForm>
+            </PublicForm>
           </div>
         </div>
       </section>

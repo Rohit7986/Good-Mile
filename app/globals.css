@@ -494,3 +494,13 @@ a.card-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px;
   .track-steps { grid-template-columns: repeat(3, 1fr); row-gap: 14px; }
   .track-facts { grid-template-columns: 1fr; }
 }
+
+/* Database-backed website forms */
+.field-error { color: #A11E1E; font-size: 14px; font-weight: 500; }
+.field [aria-invalid="true"] { border-color: #C23B3B; }
+.form-status.is-ok { background: #E8F6EC; border-color: #A7D9B6; color: #0F5E2E; }
+.form-status.is-error { background: #FDECEC; border-color: #EBB0B0; color: #7A1F1F; }
+.recaptcha-note { font-size: 12.5px; color: var(--muted); margin: 0; }
+.recaptcha-note a { color: inherit; }
+/* The badge may be hidden because the notice above is shown on every protected form (Google's rule). */
+.grecaptcha-badge { visibility: hidden; }

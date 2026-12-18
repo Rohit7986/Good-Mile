@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { getDashboard } from "@/lib/dashboard";
+import { leadCounts } from "@/lib/leads";
 import { getDb } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { requireStaff } from "@/lib/staff-session";
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
   const staff = await requireStaff("shipments.read");
   const sp = await searchParams;
-  const d = await getDashboard(await getDb(), staff);
+  const db = await getDb();
+  const [d, leads] = await Promise.all([getDashboard(db, staff), can(staff.role, "leads.read") ? leadCounts(db, staff) : null]);
   const kpis = [
     { n: d.active, l: "Active loads", href: "/admin/shipments?view=active" },
     { n: d.inTransit, l: "In transit", href: "/admin/shipments?view=transit" },
@@ -20,6 +22,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
     { n: d.exceptions, l: "Exceptions", href: "/admin/shipments?view=exceptions", warn: d.exceptions > 0 },
     { n: d.dueToday, l: "Deliveries due today", href: "/admin/shipments?view=today" },
     { n: d.deliveredWeek, l: "Delivered, last 7 days", href: "/admin/shipments?view=delivered" },
+    ...(leads
+      ? [
+          { n: leads.quotes, l: "New quote requests", href: "/admin/quotes?status=New", warn: leads.quotes > 0 },
+          { n: leads.carriers, l: "New carrier inquiries", href: "/admin/carrier-inquiries?status=New", warn: leads.carriers > 0 },
+          { n: leads.messages, l: "New messages", href: "/admin/messages?status=New", warn: leads.messages > 0 },
+        ]
+      : []),
   ];
   return (
     <>
@@ -82,9 +91,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
           </div>
         )}
       </div>
-      <p className="muted" style={{ marginTop: 16, fontSize: 13 }}>
-        Quote requests and carrier inquiries will appear here once the website forms save to the database (next milestone).
-      </p>
     </>
   );
 }

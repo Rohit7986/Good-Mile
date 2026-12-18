@@ -272,38 +272,79 @@ export const documents = pgTable(
 
 /* ---------------- Quotes and carrier inquiries (forms move here next) ---------------- */
 
-export const quoteRequests = pgTable("quote_requests", {
-  id: id(),
-  status: text("status").notNull().default("New"), // New | Reviewing | Quoted | Won | Lost | Closed
-  companyName: text("company_name").notNull(),
-  contactName: text("contact_name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  details: jsonb("details").notNull(), // lane, dates, freight and reefer fields as submitted
-  internalNotes: text("internal_notes"),
-  quotedAmount: numeric("quoted_amount", { precision: 12, scale: 2, mode: "number" }),
-  assignedTo: text("assigned_to").references(() => user.id),
-  shipmentId: text("shipment_id").references(() => shipments.id),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
+// Delivery of the staff notification email. A failed email never loses the record.
+const notifyFields = () => ({
+  recaptchaScore: numeric("recaptcha_score", { mode: "number" }),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  notifyError: text("notify_error"),
 });
 
-export const carrierInquiries = pgTable("carrier_inquiries", {
-  id: id(),
-  status: text("status").notNull().default("New"),
-  legalName: text("legal_name").notNull(),
-  dba: text("dba"),
-  mc: text("mc"),
-  usdot: text("usdot"),
-  contactName: text("contact_name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  equipment: text("equipment"),
-  serviceAreas: text("service_areas"),
-  notes: text("notes"),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-});
+export const QUOTE_STATUSES = ["New", "Reviewing", "Quoted", "Won", "Lost", "Closed"] as const;
+export const CARRIER_INQUIRY_STATUSES = ["New", "Reviewing", "Approved", "Declined", "Closed"] as const;
+export const MESSAGE_STATUSES = ["New", "Replied", "Closed"] as const;
+
+export const quoteRequests = pgTable(
+  "quote_requests",
+  {
+    id: id(),
+    status: text("status").notNull().default("New"),
+    companyName: text("company_name").notNull(),
+    contactName: text("contact_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    details: jsonb("details").notNull(), // lane, dates, freight and reefer fields as submitted
+    internalNotes: text("internal_notes"),
+    quotedAmount: numeric("quoted_amount", { precision: 12, scale: 2, mode: "number" }),
+    assignedTo: text("assigned_to").references(() => user.id),
+    shipmentId: text("shipment_id").references(() => shipments.id),
+    ...notifyFields(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quotes_status_idx").on(t.status, t.createdAt)],
+);
+
+export const carrierInquiries = pgTable(
+  "carrier_inquiries",
+  {
+    id: id(),
+    status: text("status").notNull().default("New"),
+    legalName: text("legal_name").notNull(),
+    dba: text("dba"),
+    mc: text("mc"),
+    usdot: text("usdot"),
+    contactName: text("contact_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    equipment: text("equipment"),
+    serviceAreas: text("service_areas"),
+    notes: text("notes"),
+    internalNotes: text("internal_notes"),
+    ...notifyFields(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("carrier_inq_status_idx").on(t.status, t.createdAt)],
+);
+
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: id(),
+    status: text("status").notNull().default("New"),
+    name: text("name").notNull(),
+    company: text("company"),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    department: text("department").notNull(),
+    message: text("message").notNull(),
+    internalNotes: text("internal_notes"),
+    ...notifyFields(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("messages_status_idx").on(t.status, t.createdAt)],
+);
 
 /* ---------------- Audit log (append only) ---------------- */
 
@@ -356,6 +397,7 @@ export const schema = {
   documents,
   quoteRequests,
   carrierInquiries,
+  contactMessages,
   auditEvents,
   lookupLimits,
   appSettings,

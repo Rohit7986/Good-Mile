@@ -12,8 +12,27 @@ export const site = {
   // Held back on purpose: on 8 December 2026 that record showed operating authority "Not authorized".
   fmcsaSnapshot: "https://safer.fmcsa.dot.gov/CompanySnapshot.aspx",
   copyrightYear: 2026,
-  // Temporary: website forms are emailed here until the backend exists.
-  formsTo: "rohit@itsinc.ca",
+  // Google reCAPTCHA (Google Cloud). The site key is public. The server also needs
+  // RECAPTCHA_API_KEY (Vercel env, secret) and the project ID below.
+  recaptcha: {
+    // Google Cloud project good-mile-website, key "Good Mile website" (score based, no checkbox).
+    siteKey: "6LdUXEouAAAAAGetkvZjpwQXdZ0l24VDr8enrS68",
+    projectId: process.env.RECAPTCHA_PROJECT_ID || "good-mile-website",
+    minScore: 0.5,
+  },
+  // Who gets the staff notification emails (spec 7.4 and 7.11).
+  // NOTIFY_EXTRA (comma separated, Vercel env) adds a copy, e.g. for testing.
+  notify: {
+    quote: ["dispatch@goodmile.org", "info@goodmile.org"],
+    carrier: ["dispatch@goodmile.org"],
+    contact: {
+      "Shipping a load": ["dispatch@goodmile.org"],
+      "Dispatch / Operations": ["dispatch@goodmile.org"],
+      Accounting: ["accounting@goodmile.org"],
+      "Carrier setup": ["dispatch@goodmile.org"],
+      General: ["info@goodmile.org"],
+    } as Record<string, string[]>,
+  },
   email: {
     general: "info@goodmile.org",
     dispatch: "dispatch@goodmile.org",

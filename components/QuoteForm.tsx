@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { submitQuoteAction } from "@/app/(site)/form-actions";
 import { site } from "@/lib/site";
-import { sendForm, type SendState } from "@/lib/sendForm";
+import PublicForm from "./PublicForm";
 
 const STATES =
   "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
@@ -52,36 +53,21 @@ function Field({ id, label, type = "text", required = true, wide, hint, options,
 
 /**
  * Request-a-Quote form (spec section 7.4).
+ * Saved to the database, then emailed to dispatch (lib/leads.ts). Protected by reCAPTCHA.
  * The temperature fields appear only when refrigerated equipment is selected.
- * On submit the text fields are emailed (see lib/sendForm.ts). The attached file is not sent yet.
+ * File attachment returns once private document storage is set up.
  */
 export default function QuoteForm() {
   const [equipment, setEquipment] = useState("");
-  const [state, setState] = useState<SendState>("idle");
   const isReefer = equipment === "Refrigerated";
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (state === "sending") return;
-    const form = event.currentTarget;
-    setState("sending");
-    const ok = await sendForm(form, "Good Mile website: quote request");
-    if (ok) {
-      form.reset();
-      setEquipment("");
-    }
-    setState(ok ? "sent" : "error");
-  }
-
-  let message: string | null = null;
-  if (state === "sending") message = "Sending...";
-  if (state === "sent") message = "Thank you. Your quote request was sent. We will get back to you shortly.";
-  if (state === "error")
-    message = `Sorry, your request could not be sent. Please call ${site.phone} or email ${site.email.dispatch}.`;
-
   return (
-    <form className="form" onSubmit={onSubmit} aria-busy={state === "sending"}>
-      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
+    <PublicForm
+      action={submitQuoteAction}
+      recaptchaAction="quote"
+      success="Thank you. Your quote request was received. A Good Mile team member will get back to you shortly."
+      onSuccess={() => setEquipment("")}
+    >
       <fieldset>
         <legend>Contact</legend>
         <div className="fields">
@@ -133,21 +119,8 @@ export default function QuoteForm() {
         ) : null}
         <div className="fields">
           <Field id="instructions" label="Special instructions" type="textarea" required={false} wide />
-          <Field
-            id="attachment"
-            label="Shipment document"
-            type="file"
-            required={false}
-            wide
-            hint="Files are not sent with this form yet. Name the document here and we will ask you for it by email."
-            inputProps={{ accept: ".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx" }}
-          />
         </div>
       </fieldset>
-
-      <div className={message ? "form-status is-visible" : "form-status"} role="status">
-        {message}
-      </div>
 
       <div className="actions">
         <button className="btn btn-primary" type="submit">
@@ -157,6 +130,6 @@ export default function QuoteForm() {
           Prefer to talk? Call <a href={site.phoneHref}>{site.phone}</a>.
         </span>
       </div>
-    </form>
+    </PublicForm>
   );
 }

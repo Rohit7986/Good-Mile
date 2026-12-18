@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import StaticForm from "@/components/StaticForm";
+import PublicForm from "@/components/PublicForm";
+import { submitCarrierAction } from "@/app/(site)/form-actions";
 
 export const metadata: Metadata = {
   title: "For Carriers | Haul With Good Mile Inc.",
@@ -34,7 +35,7 @@ export default function CarriersPage() {
             </div>
           </div>
           <div className="form-card">
-            <StaticForm className="form" subject="Good Mile website: carrier inquiry" success="Thank you. Your inquiry was sent. We will get back to you shortly." notice="Sorry, your message could not be sent. Please call (916) 743-0050 or email dispatch@goodmile.org.">
+            <PublicForm action={submitCarrierAction} recaptchaAction="carrier" success="Thank you. Your inquiry was received. Our team will review it and contact you with next steps.">
               <fieldset>
                 <legend>Carrier inquiry</legend>
                 <div className="fields">
@@ -84,7 +85,7 @@ export default function CarriersPage() {
               <div>
                 <button className="btn btn-primary" type="submit">Send carrier inquiry</button>
               </div>
-            </StaticForm>
+            </PublicForm>
           </div>
         </div>
       </section>

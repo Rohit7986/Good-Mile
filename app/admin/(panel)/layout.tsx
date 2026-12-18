@@ -9,6 +9,9 @@ export const instant = false;
 const LINKS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/shipments", label: "Shipments" },
+  { href: "/admin/quotes", label: "Quote requests" },
+  { href: "/admin/carrier-inquiries", label: "Carrier inquiries" },
+  { href: "/admin/messages", label: "Messages" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/audit", label: "Audit log" },
 ];
