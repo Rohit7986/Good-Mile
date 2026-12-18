@@ -2,6 +2,7 @@
  * Outgoing email through SendGrid (Twilio). Needs SENDGRID_API_KEY in the environment.
  * EMAIL_FROM sets the sender (default notifications@goodmile.org); it must be a verified
  * sender or on the authenticated domain in SendGrid, or SendGrid refuses the email.
+ * NOTIFY_ONLY overrides all recipients; NOTIFY_EXTRA adds copies.
  * The provider is only used here, so it can be swapped without touching the rest of the app.
  */
 
@@ -14,11 +15,16 @@ export function emailConfigured() {
 export async function sendEmail(msg: { to: string[]; subject: string; text: string; replyTo?: string }): Promise<EmailResult> {
   const key = process.env.SENDGRID_API_KEY;
   if (!key) return { ok: false, error: "Email is not set up yet (SENDGRID_API_KEY missing)." };
-  const extra = (process.env.NOTIFY_EXTRA || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const to = [...new Set([...msg.to, ...extra].map((e) => e.toLowerCase()))];
+  const list = (v?: string) =>
+    (v || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  // NOTIFY_ONLY (comma separated) sends every notification only to these addresses,
+  // e.g. while the goodmile.org mailboxes are not set up yet.
+  const only = list(process.env.NOTIFY_ONLY);
+  const extra = list(process.env.NOTIFY_EXTRA);
+  const to = [...new Set((only.length ? only : [...msg.to, ...extra]).map((e) => e.toLowerCase()))];
   if (to.length === 0) return { ok: false, error: "No recipients." };
   try {
     const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
