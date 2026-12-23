@@ -42,6 +42,15 @@ beforeAll(async () => {
   shipmentId = s.id;
 });
 
+describe("storage names", () => {
+  it("are tidy and readable", async () => {
+    const { documentKey } = await import("@/lib/documents");
+    expect(documentKey("GM-1001", "Rate confirmation", "RC #55 (final).PDF", "pdf", new Date("2026-12-23T10:00:00Z"))).toMatch(
+      /^shipments\/GM-1001\/rate-confirmation\/2026-12-23_rc-55-final_[0-9a-f]{6}\.pdf$/,
+    );
+  });
+});
+
 describe("file checks", () => {
   it("accepts real PDFs, images and Word files whose name matches", () => {
     expect(checkFile("bol.pdf", PDF)).toMatchObject({ ok: true, kind: "pdf", contentType: "application/pdf" });
@@ -66,7 +75,7 @@ describe("documents", () => {
     const d = await uploadDocument(db, dispatch, { shipmentId, type: "BOL", filename: "BOL 1001.pdf", bytes: PDF });
     expect(d.visibility).toBe("internal");
     expect(d.scanStatus).toBe("not_scanned");
-    expect(d.storageKey).toMatch(new RegExp(`^shipments/${shipmentId}/[0-9a-f-]{36}\\.pdf$`));
+    expect(d.storageKey).toMatch(/^shipments\/GM-\d+\/bol\/\d{4}-\d{2}-\d{2}_bol-1001_[0-9a-f]{6}\.pdf$/);
     expect(existsSync(join(filesDir, d.storageKey))).toBe(true);
     const [audit] = await db.select().from(auditEvents).where(and(eq(auditEvents.action, "document.upload"), eq(auditEvents.entityId, d.id)));
     expect(audit).toBeTruthy();

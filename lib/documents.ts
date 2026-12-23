@@ -78,7 +78,7 @@ export async function uploadDocument(
     throw new DocumentError("The virus scan could not run just now, so the file was not saved. Please try again in a minute.");
   }
 
-  const storageKey = `shipments/${ship.id}/${randomUUID()}.${check.ext}`;
+  const storageKey = documentKey(ship.loadNumber, type, filename, check.ext);
   await putFile(storageKey, input.bytes, check.contentType);
   const reference = input.reference?.trim().slice(0, 100) || null;
   let row;
@@ -111,6 +111,27 @@ export async function uploadDocument(
     ipAddress,
   });
   return row;
+}
+
+/**
+ * Tidy, readable place in the bucket for each file:
+ *   shipments/GM-1001/bol/2026-12-23_bol-gm-1001_a1b2c3.pdf
+ * Folder per load number, then per document type; date, cleaned original name and a short
+ * random part (so two files with the same name never overwrite each other).
+ */
+export function documentKey(loadNumber: string, type: string, filename: string, ext: string, now = new Date()) {
+  const slug = (v: string) =>
+    v
+      .normalize("NFKD")
+      .replace(/[^\x00-\x7f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  const load = loadNumber.replace(/[^A-Za-z0-9-]/g, "") || "unknown";
+  const base = slug(filename.replace(/\.[^.]+$/, "")).slice(0, 60) || "file";
+  const date = now.toISOString().slice(0, 10);
+  const rand = randomUUID().replace(/-/g, "").slice(0, 6);
+  return `shipments/${load}/${slug(type) || "other"}/${date}_${base}_${rand}.${ext}`;
 }
 
 async function loadDoc(db: DB, id: string) {
