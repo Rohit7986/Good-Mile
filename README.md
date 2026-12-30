@@ -130,3 +130,7 @@ The site builds without these variables; the admin panel and tracking need them 
 **Next milestones:** document uploads (private storage, virus scan, visibility flag), staff user management page and MFA, quote and carrier forms saved to the database with the quote workflow, then the shipper portal (company users, dashboard, shipment detail, documents).
 
 **Map worker:** `public/maplibre/maplibre-gl-worker.mjs` is copied from `node_modules/maplibre-gl/dist/`. Copy it again after upgrading `maplibre-gl`, or the tracking map will not load.
+
+## Operations
+
+Security, two-step login, backups and recovery: see [docs/operations.md](docs/operations.md).

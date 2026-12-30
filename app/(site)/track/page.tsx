@@ -37,7 +37,7 @@ export default function TrackPage() {
               <li>Estimated delivery</li>
               <li>Each milestone from pickup to delivery</li>
             </ul>
-            <p className="notice">Locations are reported by our operations team and shown as the last reported location. Shipment documents such as BOLs and PODs are available only in the <Link href="/login">shipper portal</Link>.</p>
+            <p className="notice">Locations are reported by our operations team and shown as the last reported location. Shipment documents such as BOLs and PODs are available only in the <Link href="/portal/login">shipper portal</Link>.</p>
             <p style={{ color: "var(--muted)" }}>Cannot find your tracking number? Call <a href="tel:+19167430050">(916) 743-0050</a> or email <a href="mailto:dispatch@goodmile.org">dispatch@goodmile.org</a>.</p>
           </div>
         </div>

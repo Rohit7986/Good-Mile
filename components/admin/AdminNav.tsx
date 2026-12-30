@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function AdminNav({ links }: { links: { href: string; label: string }[] }) {
+export default function AdminNav({ links, root = "/admin" }: { links: { href: string; label: string }[]; root?: string }) {
   const path = usePathname();
   return (
     <nav className="adm-nav" aria-label="Admin">
       {links.map((l) => {
-        const active = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
+        const active = l.href === root ? path === root : path.startsWith(l.href);
         return (
           <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
             {l.label}

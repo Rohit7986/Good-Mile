@@ -26,7 +26,7 @@ export default function Footer() {
             <h2>Shippers</h2>
             <Link href="/request-a-quote">Request a Quote</Link>
             <Link href="/track">Track a Load</Link>
-            <Link href="/login">Shipper Login</Link>
+            <Link href="/portal/login">Shipper Login</Link>
             <Link href="/shippers#freight-security">Freight Security</Link>
             <Link href="/verify">Verify Good Mile</Link>
           </nav>

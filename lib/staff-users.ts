@@ -24,11 +24,11 @@ export class StaffError extends Error {
 }
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
-const HOURS = { invite: 72, reset: 1 } as const;
-type Purpose = keyof typeof HOURS;
+export const HOURS = { invite: 72, reset: 1 } as const;
+export type Purpose = keyof typeof HOURS;
 
-const hash = (t: string) => createHash("sha256").update(t).digest("hex");
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const hash = (t: string) => createHash("sha256").update(t).digest("hex");
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function requireManager(actor: Actor) {
   if (!can(actor.role, "staff.manage")) throw new StaffError("Only a Super Admin can manage staff users.");
@@ -62,7 +62,7 @@ export async function getStaffUser(db: DB, actor: Actor, id: string) {
 }
 
 /** Makes a one-time link. Older unused links of the same user stop working. */
-async function issueLink(db: DB, userId: string, purpose: Purpose, createdBy: string | null) {
+export async function issueLink(db: DB, userId: string, purpose: Purpose, createdBy: string | null, path = "/admin/set-password") {
   await db.update(accessTokens).set({ usedAt: new Date() }).where(and(eq(accessTokens.userId, userId), isNull(accessTokens.usedAt)));
   const token = randomBytes(32).toString("base64url");
   await db.insert(accessTokens).values({
@@ -72,7 +72,7 @@ async function issueLink(db: DB, userId: string, purpose: Purpose, createdBy: st
     expiresAt: new Date(Date.now() + HOURS[purpose] * 3600 * 1000),
     createdBy,
   });
-  return `${siteUrls().base}/admin/set-password?token=${token}`;
+  return `${siteUrls().base}${path}?token=${token}`;
 }
 
 async function emailLink(to: { name: string; email: string }, link: string, purpose: Purpose) {

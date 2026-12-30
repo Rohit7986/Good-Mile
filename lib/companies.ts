@@ -1,7 +1,7 @@
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { writeAudit, diff, type Actor } from "@/lib/audit";
-import { companies, shipments, type DB } from "@/lib/db";
+import { companies, session, shipments, user, type DB } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { PermissionError, ValidationError } from "@/lib/shipments";
 
@@ -58,6 +58,11 @@ export async function updateCompany(db: DB, actor: Actor, id: string, data: Reco
   const changes = diff(current as Record<string, unknown>, v as Record<string, unknown>);
   if (!changes.changed) return current;
   const [row] = await db.update(companies).set(v).where(eq(companies.id, id)).returning();
+  // Spec 7.6: an inactive customer account cannot use the portal. Sign its users out at once.
+  if (v.status === "inactive" && current.status !== "inactive") {
+    const members = db.select({ id: user.id }).from(user).where(eq(user.companyId, id));
+    await db.delete(session).where(inArray(session.userId, members));
+  }
   await writeAudit(db, { actor, action: "company.update", entityType: "company", entityId: id, before: changes.before, after: changes.after });
   return row;
 }

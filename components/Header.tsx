@@ -45,7 +45,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <Link className="btn btn-outline btn-sm" href="/login" onClick={close}>
+          <Link className="btn btn-outline btn-sm" href="/portal/login" onClick={close}>
             Shipper Login
           </Link>
           <Link className="btn btn-primary btn-sm" href="/request-a-quote" onClick={close}>

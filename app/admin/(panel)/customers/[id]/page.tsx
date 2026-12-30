@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq, ne } from "drizzle-orm";
 import CompanyForm from "@/components/admin/CompanyForm";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { updateCompanyAction } from "@/app/admin/actions";
+import { inviteCustomerUserAction, moveCustomerUserAction, sendCustomerUserLinkAction, updateCustomerUserAction } from "@/app/admin/customer-user-actions";
+import { EditUserForm, InviteUserForm, LinkButton, MoveUserForm } from "@/components/portal/PortalForms";
+import { listCompanyUsers, SHIPPER_ROLE_LABELS, type ShipperRole } from "@/lib/portal-users";
 import { companies, getDb, shipments } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { requireStaff } from "@/lib/staff-session";
-import { formatDate } from "@/lib/time";
+import { formatDate, formatDateTime } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Customer" };
 
@@ -25,6 +28,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     .where(eq(shipments.companyId, id))
     .orderBy(desc(shipments.updatedAt))
     .limit(50);
+  const canEdit = can(staff.role, "companies.write");
+  const [users, others] = await Promise.all([
+    listCompanyUsers(db, staff, id),
+    canEdit ? db.select({ value: companies.id, label: companies.name }).from(companies).where(ne(companies.id, id)).orderBy(asc(companies.name)) : Promise.resolve([]),
+  ]);
   const defaults = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v == null ? "" : String(v)]));
 
   return (
@@ -74,8 +82,63 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         </div>
         <div className="adm-panel">
           <h2>Company details</h2>
-          <CompanyForm action={updateCompanyAction.bind(null, id)} defaults={defaults} submitLabel="Save" canEdit={can(staff.role, "companies.write")} />
+          <CompanyForm action={updateCompanyAction.bind(null, id)} defaults={defaults} submitLabel="Save" canEdit={canEdit} />
+          <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>Setting the status to Inactive blocks the whole customer account from the shipper portal and signs its users out.</p>
         </div>
+      </div>
+      <div className="adm-panel" style={{ marginTop: 20 }}>
+        <h2>Shipper portal users</h2>
+        <p className="muted" style={{ fontSize: 14, marginBottom: 16 }}>
+          People at {c.name} who can sign in at <Link href="/portal/login">the shipper portal</Link>. They see only this company&apos;s loads and the documents marked Shipper.
+        </p>
+        {users.length === 0 ? (
+          <p className="muted" style={{ fontSize: 14, marginBottom: 16 }}>No portal users yet.</p>
+        ) : (
+          <div className="tbl-wrap" style={{ marginBottom: 20 }}>
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Last sign in</th>
+                  {canEdit && <th>Manage</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td>
+                      <strong>{u.name}</strong>
+                      <div className="muted">{u.email}</div>
+                    </td>
+                    <td>{SHIPPER_ROLE_LABELS[u.role as ShipperRole]}</td>
+                    <td>{u.status !== "active" ? "Disabled" : u.hasPassword ? "Active" : "Invited, no password yet"}</td>
+                    <td className="muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Never"}</td>
+                    {canEdit && (
+                      <td style={{ minWidth: 320 }}>
+                        <details>
+                          <summary style={{ cursor: "pointer", fontWeight: 600 }}>Manage</summary>
+                          <div style={{ display: "grid", gap: 18, paddingTop: 12 }}>
+                            <EditUserForm action={updateCustomerUserAction.bind(null, id, u.id)} role={u.role} status={u.status} />
+                            {u.status === "active" && <LinkButton action={sendCustomerUserLinkAction.bind(null, u.id)} label={u.hasPassword ? "Send password reset link" : "Resend invite"} />}
+                            {others.length > 0 && <MoveUserForm action={moveCustomerUserAction.bind(null, id, u.id)} companies={others} />}
+                          </div>
+                        </details>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {canEdit && c.status === "active" && (
+          <>
+            <h3 style={{ fontSize: 17, margin: "4px 0 12px" }}>Invite a portal user</h3>
+            <InviteUserForm action={inviteCustomerUserAction.bind(null, id)} />
+          </>
+        )}
       </div>
     </>
   );

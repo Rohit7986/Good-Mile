@@ -59,7 +59,7 @@ export default function ShippersPage() {
               <p>If a load is running late or something changes, you hear it from us first.</p>
               <span className="card-cta">Talk to dispatch</span>
             </Link>
-            <Link className="card card-link" href="/login">
+            <Link className="card card-link" href="/portal/login">
               <h3>Documents in one place</h3>
               <p>Approved BOLs, PODs and invoices are available to your team in the shipper portal.</p>
               <span className="card-cta">Shipper login</span>
