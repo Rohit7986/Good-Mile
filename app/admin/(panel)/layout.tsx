@@ -14,16 +14,20 @@ const LINKS = [
   { href: "/admin/messages", label: "Messages" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/audit", label: "Audit log" },
+  { href: "/admin/security", label: "My security" },
 ];
 
 async function Nav() {
-  const staff = await requireStaff();
-  const links = can(staff.role, "staff.manage") ? [...LINKS, { href: "/admin/users", label: "Staff users" }] : LINKS;
+  // Pages check the session themselves; the layout lets "must set up two-step login" through to My security.
+  const staff = await requireStaff(undefined, { allowMfaSetup: true });
+  const links = [...LINKS];
+  if (can(staff.role, "staff.manage")) links.push({ href: "/admin/users", label: "Staff users" });
+  if (can(staff.role, "settings.manage")) links.push({ href: "/admin/settings", label: "Settings" });
   return <AdminNav links={links} />;
 }
 
 async function WhoAmI() {
-  const staff = await requireStaff();
+  const staff = await requireStaff(undefined, { allowMfaSetup: true });
   return (
     <div className="who">
       <strong>{staff.name}</strong>

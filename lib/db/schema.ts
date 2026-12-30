@@ -406,6 +406,32 @@ export const accessTokens = pgTable(
   (t) => [index("access_tokens_user_idx").on(t.userId)],
 );
 
+/* ---------------- Two-step login (authenticator app) for staff ----------------
+ * The secret is encrypted with a key kept in app_settings (mfa_key), separate from the login signing secret.
+ * enabled_at is null while the person is still setting it up. Backup codes are stored only as SHA-256 hashes.
+ */
+export const staffMfa = pgTable("staff_mfa", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  secretEnc: text("secret_enc").notNull(),
+  enabledAt: timestamp("enabled_at", { withTimezone: true }),
+  backupCodes: jsonb("backup_codes").$type<string[]>().notNull().default([]),
+  lastStep: integer("last_step"), // last accepted 30-second step, so a code works only once
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** A session whose second step was passed. Deleted with the session. */
+export const sessionMfa = pgTable("session_mfa", {
+  sessionId: text("session_id")
+    .primaryKey()
+    .references(() => session.id, { onDelete: "cascade" }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  failedCount: integer("failed_count").notNull().default(0),
+  createdAt: createdAt(),
+});
+
 export const schema = {
   companies,
   user,
@@ -423,4 +449,6 @@ export const schema = {
   lookupLimits,
   appSettings,
   accessTokens,
+  staffMfa,
+  sessionMfa,
 };

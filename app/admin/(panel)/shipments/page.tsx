@@ -16,6 +16,7 @@ const VIEWS = [
   { v: "today", l: "Due today" },
   { v: "exceptions", l: "Exceptions" },
   { v: "delivered", l: "Delivered" },
+  { v: "paperwork", l: "Missing POD or invoice" },
   { v: "cancelled", l: "Cancelled" },
   { v: "all", l: "All" },
 ];

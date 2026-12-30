@@ -22,6 +22,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
     { n: d.exceptions, l: "Exceptions", href: "/admin/shipments?view=exceptions", warn: d.exceptions > 0 },
     { n: d.dueToday, l: "Deliveries due today", href: "/admin/shipments?view=today" },
     { n: d.deliveredWeek, l: "Delivered, last 7 days", href: "/admin/shipments?view=delivered" },
+    { n: d.paperwork, l: "Documents awaiting action", href: "/admin/shipments?view=paperwork", warn: d.paperwork > 0 },
     ...(leads
       ? [
           { n: leads.quotes, l: "New quote requests", href: "/admin/quotes?status=New", warn: leads.quotes > 0 },

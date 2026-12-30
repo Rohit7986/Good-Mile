@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { writeAudit, type Actor } from "@/lib/audit";
 import { getAuth } from "@/lib/auth";
 import { accessTokens, account, session, STAFF_ROLES, user, type DB } from "@/lib/db";
@@ -234,4 +234,30 @@ export async function setPasswordWithLink(db: DB, token: string, password: strin
 
 export async function recordLogin(db: DB, userId: string) {
   await db.update(user).set({ lastLoginAt: new Date() }).where(eq(user.id, userId));
+}
+
+/* ---------- Signed-in devices (spec 10: ability to revoke sessions) ---------- */
+
+/** Active sessions of a staff member, newest first. Only a Super Admin, or the person themselves. */
+export async function listSessions(db: DB, actor: Actor, userId: string) {
+  if (userId !== actor.id) requireManager(actor);
+  return db
+    .select({ id: session.id, createdAt: session.createdAt, updatedAt: session.updatedAt, ipAddress: session.ipAddress, userAgent: session.userAgent })
+    .from(session)
+    .where(and(eq(session.userId, userId), gt(session.expiresAt, new Date())))
+    .orderBy(desc(session.updatedAt));
+}
+
+/** Signs a person out everywhere (or, for yourself, everywhere except this browser). */
+export async function revokeSessions(db: DB, actor: Actor, userId: string, keepSessionId?: string | null, ip?: string | null) {
+  if (userId !== actor.id) requireManager(actor);
+  const [u] = await db.select({ email: user.email }).from(user).where(and(eq(user.id, userId), isNull(user.companyId))).limit(1);
+  if (!u) throw new StaffError("Staff user not found.");
+  const keep = userId === actor.id ? keepSessionId : null;
+  const removed = await db
+    .delete(session)
+    .where(and(eq(session.userId, userId), keep ? ne(session.id, keep) : undefined))
+    .returning({ id: session.id });
+  await writeAudit(db, { actor, action: "user.sessions_revoked", entityType: "user", entityId: userId, after: { email: u.email, signedOut: removed.length, keptCurrent: Boolean(keep) }, ipAddress: ip });
+  return removed.length;
 }

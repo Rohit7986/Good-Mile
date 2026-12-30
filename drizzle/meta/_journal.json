@@ -36,6 +36,13 @@
       "when": 1797606795558,
       "tag": "0004_staff_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798611098316,
+      "tag": "0005_staff_security",
+      "breakpoints": true
     }
   ]
 }

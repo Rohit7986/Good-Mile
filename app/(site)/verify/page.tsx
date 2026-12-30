@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getDb } from "@/lib/db";
+import { publicVerifyStatus } from "@/lib/settings";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -7,6 +11,57 @@ export const metadata: Metadata = {
   description: "Verify Good Mile Inc. using official FMCSA records. Legal name, USDOT and MC numbers, and contact details.",
   alternates: { canonical: "/verify" },
 };
+
+/*
+ * Spec 2 and 7.7: no hard-coded "Active Authority". The wording comes from Admin > Settings and shows
+ * only after a Super Admin has checked the FMCSA record and approved it for display.
+ */
+async function LiveStatusRows() {
+  await connection();
+  let v: Awaited<ReturnType<typeof publicVerifyStatus>> = { authority: null, bond: null, checkedOn: null };
+  try {
+    v = await publicVerifyStatus(await getDb());
+  } catch (e) {
+    console.error("Verify status could not be read:", e);
+  }
+  return <StatusRows {...v} />;
+}
+
+function formatChecked(d: string) {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+function StatusRows({ authority, bond, checkedOn }: { authority: string | null; bond: string | null; checkedOn: string | null }) {
+  return (
+    <>
+      <tr>
+        <th scope="row">Authority status</th>
+        <td>
+          {authority ? (
+            <>
+              {authority}
+              {checkedOn && (
+                <>
+                  <br />
+                  <span style={{ color: "var(--muted)", fontSize: 14 }}>Checked on the FMCSA record on {formatChecked(checkedOn)}. Always confirm the current status with FMCSA.</span>
+                </>
+              )}
+            </>
+          ) : (
+            "Please check our current status on the official FMCSA record, using the buttons on this page."
+          )}
+        </td>
+      </tr>
+      {bond && (
+        <tr>
+          <th scope="row">Bond / financial security</th>
+          <td>{bond}</td>
+        </tr>
+      )}
+    </>
+  );
+}
 
 export default function VerifyPage() {
   return (
@@ -39,14 +94,9 @@ export default function VerifyPage() {
                   <th scope="row">Role</th>
                   <td>Freight broker. Good Mile arranges transportation and does not operate its own trucks.</td>
                 </tr>
-                <tr>
-                  <th scope="row">Authority status</th>
-                  <td>[AUTHORITY STATUS: TO BE CONFIRMED AGAINST THE FMCSA LICENSING &amp; INSURANCE RECORD BEFORE LAUNCH]</td>
-                </tr>
-                <tr>
-                  <th scope="row">Bond / financial security</th>
-                  <td>[BOND DETAILS: TO BE SUPPLIED AND APPROVED BY GOOD MILE]</td>
-                </tr>
+                <Suspense fallback={<StatusRows authority={null} bond={null} checkedOn={null} />}>
+                  <LiveStatusRows />
+                </Suspense>
                 <tr>
                   <th scope="row">Main phone</th>
                   <td>

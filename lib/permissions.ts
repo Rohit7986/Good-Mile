@@ -12,6 +12,7 @@ export type Permission =
   | "companies.read"
   | "companies.write"
   | "staff.manage"
+  | "settings.manage" // Verify page wording, require two-step login
   | "audit.read"
   | "leads.read" // quote requests, carrier inquiries, contact messages
   | "leads.write"
@@ -20,7 +21,7 @@ export type Permission =
   | "documents.invoices"; // invoices only (accounting)
 
 const MATRIX: Record<(typeof STAFF_ROLES)[number], Permission[]> = {
-  super_admin: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "staff.manage", "audit.read", "leads.read", "leads.write", "documents.read", "documents.write", "documents.invoices"],
+  super_admin: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "staff.manage", "settings.manage", "audit.read", "leads.read", "leads.write", "documents.read", "documents.write", "documents.invoices"],
   dispatch: ["shipments.read", "shipments.write", "rates.read", "companies.read", "companies.write", "leads.read", "leads.write", "documents.read", "documents.write", "documents.invoices"],
   accounting: ["shipments.read", "rates.read", "companies.read", "leads.read", "documents.read", "documents.invoices"],
   read_only: ["shipments.read", "companies.read", "leads.read", "documents.read"],

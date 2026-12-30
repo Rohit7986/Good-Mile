@@ -293,6 +293,20 @@ export async function addShipmentEvent(db: DB, actor: Actor, shipmentId: string,
   return event;
 }
 
+/**
+ * Spec 8.2 "Documents awaiting action": a delivered load that still has no POD or no invoice.
+ * Those are the papers needed to bill the customer and close the load.
+ */
+export function missingPaperwork(): SQL {
+  return and(
+    eq(shipments.status, "Delivered"),
+    or(
+      sql`not exists (select 1 from "documents" d where d."shipment_id" = ${shipments.id} and d."type" = 'POD')`,
+      sql`not exists (select 1 from "documents" d where d."shipment_id" = ${shipments.id} and d."type" = 'Invoice')`,
+    ),
+  )!;
+}
+
 export const ACTIVE_STATUSES = SHIPMENT_STATUSES.filter((s) => s !== "Delivered" && s !== "Cancelled");
 
 export async function listShipments(db: DB, actor: Actor, opts: { view?: string; q?: string; limit?: number } = {}) {
@@ -308,6 +322,7 @@ export async function listShipments(db: DB, actor: Actor, opts: { view?: string;
   }
   else if (opts.view === "delivered") where.push(eq(shipments.status, "Delivered"));
   else if (opts.view === "cancelled") where.push(eq(shipments.status, "Cancelled"));
+  else if (opts.view === "paperwork") where.push(missingPaperwork());
   const q = opts.q?.trim();
   if (q) {
     const like = `%${q.replace(/[%_]/g, "")}%`;
