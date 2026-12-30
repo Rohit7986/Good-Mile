@@ -1,0 +1,42 @@
+name: Nightly database backup
+# Copies the Neon database to DigitalOcean Spaces (backups/db/) every night.
+# Does nothing until the BACKUP_* secrets are set. See docs/operations.md.
+on:
+  schedule:
+    - cron: "17 9 * * *" # 09:17 UTC, about 1 AM Pacific
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_SPACES_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SPACES_SECRET }}
+      AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "Backup secrets are not set yet. Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Dump database
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -o pipefail
+          file="goodmile-$(date -u +%Y-%m-%d).sql.gz"
+          docker run --rm -e PGURL="$BACKUP_DATABASE_URL" postgres:17 \
+            sh -c 'pg_dump --no-owner --no-privileges "$PGURL"' | gzip -9 > "$file"
+          test "$(stat -c %s "$file")" -gt 1000
+          echo "FILE=$file" >> "$GITHUB_ENV"
+      - name: Upload to Spaces
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          aws s3 cp "$FILE" "s3://goodmile/backups/db/$FILE" \
+            --endpoint-url https://tor1.digitaloceanspaces.com --acl private --only-show-errors
+          echo "Saved backups/db/$FILE"
