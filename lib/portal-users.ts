@@ -51,11 +51,12 @@ export async function listCompanyUsers(db: DB, actor: PortalActor, companyId: st
       lastLoginAt: user.lastLoginAt,
       createdAt: user.createdAt,
       hasPassword: sql<boolean>`exists (select 1 from "account" a where a."user_id" = "user"."id" and a."provider_id" = 'credential' and a."password" is not null)`,
+      mfa: sql<boolean>`exists (select 1 from "staff_mfa" m where m."user_id" = "user"."id" and m."enabled_at" is not null)`,
     })
     .from(user)
     .where(eq(user.companyId, companyId))
     .orderBy(asc(user.name));
-  return rows.filter((r) => isShipperRole(r.role)).map((r) => ({ ...r, hasPassword: Boolean(r.hasPassword) }));
+  return rows.filter((r) => isShipperRole(r.role)).map((r) => ({ ...r, hasPassword: Boolean(r.hasPassword), mfa: Boolean(r.mfa) }));
 }
 
 async function getCompanyUser(db: DB, id: string) {

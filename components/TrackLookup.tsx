@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { trackAction, type TrackState } from "@/app/(site)/track/actions";
 import { formatDate, formatDateTime } from "@/lib/time";
 import type { PublicTracking } from "@/lib/tracking";
+import { EVENTS, track } from "@/lib/analytics";
 
 const TrackingMap = dynamic(() => import("./TrackingMap"), { ssr: false, loading: () => <div className="track-map" /> });
 
@@ -122,6 +123,11 @@ export default function TrackLookup({ compact = false }: { compact?: boolean }) 
   const [state, action, pending] = useActionState<TrackState, FormData>(trackAction, null);
   const tracking = state?.tracking ?? params.get("n") ?? "";
   const zip = state?.zip ?? "";
+  // Only "found" or "not found": never the tracking number or ZIP.
+  useEffect(() => {
+    if (state?.result) track(EVENTS.trackLookup, { result: "found" });
+    else if (state?.error) track(EVENTS.trackLookup, { result: "not_found" });
+  }, [state]);
 
   return (
     <>

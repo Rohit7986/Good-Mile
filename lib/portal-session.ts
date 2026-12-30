@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { sessionMfaState } from "@/lib/mfa";
 import { companyIsActive, type Shipper } from "@/lib/portal";
 
 /*
@@ -13,20 +14,39 @@ import { companyIsActive, type Shipper } from "@/lib/portal";
 
 const SHIPPER_ROLES = new Set(["shipper_admin", "shipper_user"]);
 
-export async function getShipper(): Promise<Shipper | null> {
+export type ShipperSession = { shipper: Shipper; sessionId: string; mfa: "ok" | "pending" };
+
+/** The signed-in shipper and whether their (optional) two-step login is still owed. */
+export async function getShipperSession(): Promise<ShipperSession | null> {
   const h = await headers();
   const auth = await getAuth();
   const result = await auth.api.getSession({ headers: h });
   const u = result?.user as { id: string; email: string; name: string; role?: string; status?: string; companyId?: string | null } | undefined;
-  if (!u || !u.role || !SHIPPER_ROLES.has(u.role) || u.status !== "active" || !u.companyId) return null;
-  const c = await companyIsActive(await getDb(), u.companyId);
+  if (!u || !result || !u.role || !SHIPPER_ROLES.has(u.role) || u.status !== "active" || !u.companyId) return null;
+  const db = await getDb();
+  const c = await companyIsActive(db, u.companyId);
   if (!c) return null;
-  return { id: u.id, email: u.email, name: u.name, role: u.role, companyId: u.companyId, companyName: c.name };
+  const mfa = await sessionMfaState(db, u.id, result.session.id, { applyStaffRule: false });
+  return { shipper: { id: u.id, email: u.email, name: u.name, role: u.role, companyId: u.companyId, companyName: c.name }, sessionId: result.session.id, mfa: mfa === "pending" ? "pending" : "ok" };
+}
+
+/** Fully signed in shippers only. Used by pages, actions and the document download. */
+export async function getShipper(): Promise<Shipper | null> {
+  const s = await getShipperSession();
+  return s && s.mfa === "ok" ? s.shipper : null;
 }
 
 export async function requireShipper(opts: { admin?: boolean } = {}): Promise<Shipper> {
-  const s = await getShipper();
+  const s = await getShipperSession();
   if (!s) redirect("/portal/login");
-  if (opts.admin && s.role !== "shipper_admin") redirect("/portal?denied=1");
+  if (s.mfa === "pending") redirect("/portal/verify");
+  if (opts.admin && s.shipper.role !== "shipper_admin") redirect("/portal?denied=1");
+  return s.shipper;
+}
+
+export async function requireShipperSession(): Promise<ShipperSession> {
+  const s = await getShipperSession();
+  if (!s) redirect("/portal/login");
+  if (s.mfa === "pending") redirect("/portal/verify");
   return s;
 }

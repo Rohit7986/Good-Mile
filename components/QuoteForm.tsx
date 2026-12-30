@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { submitQuoteAction } from "@/app/(site)/form-actions";
 import { site } from "@/lib/site";
 import PublicForm from "./PublicForm";
+import { EVENTS } from "@/lib/analytics";
 
 const STATES =
   "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
@@ -65,6 +66,7 @@ export default function QuoteForm() {
     <PublicForm
       action={submitQuoteAction}
       recaptchaAction="quote"
+      trackEvent={EVENTS.quoteSubmit}
       success="Thank you. Your quote request was received. A Good Mile team member will get back to you shortly."
       onSuccess={() => setEquipment("")}
     >

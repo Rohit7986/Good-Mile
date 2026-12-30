@@ -79,6 +79,7 @@ export const user = pgTable(
     companyId: text("company_id").references(() => companies.id),
     status: text("status").notNull().default("active"), // active | disabled
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    notifyPrefs: jsonb("notify_prefs").$type<string[]>(), // shipper email notifications chosen by the user; null = none
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -432,6 +433,34 @@ export const sessionMfa = pgTable("session_mfa", {
   createdAt: createdAt(),
 });
 
+/* ---------------- Customer email notifications (spec 11) ----------------
+ * An outbox: one row per email we tried to send. dedupe_key stops the same notice going twice.
+ * A failed email is recorded here and never undoes the shipment update that caused it.
+ */
+export const NOTIFY_KINDS = ["tracking_available", "pickup_completed", "in_transit", "exception", "delivered", "pod_available"] as const;
+export type NotifyKind = (typeof NOTIFY_KINDS)[number];
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    shipmentId: text("shipment_id")
+      .notNull()
+      .references(() => shipments.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    email: text("email").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: text("status").notNull().default("pending"), // pending | sent | failed
+    error: text("error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_shipment_idx").on(t.shipmentId, t.createdAt)],
+);
+
 export const schema = {
   companies,
   user,
@@ -451,4 +480,5 @@ export const schema = {
   accessTokens,
   staffMfa,
   sessionMfa,
+  notifications,
 };

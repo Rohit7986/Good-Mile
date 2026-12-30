@@ -133,4 +133,8 @@ The site builds without these variables; the admin panel and tracking need them 
 
 ## Operations
 
-Security, two-step login, backups and recovery: see [docs/operations.md](docs/operations.md).
+- [docs/setup-and-deploy.md](docs/setup-and-deploy.md): settings, deployment, first admin, shipper portal setup
+- [docs/admin-guide.md](docs/admin-guide.md): how staff use the admin panel
+- [docs/operations.md](docs/operations.md): security, two-step login, backups and recovery
+- [docs/services-and-costs.md](docs/services-and-costs.md): third-party services, monthly costs, account ownership
+- [docs/integrations.md](docs/integrations.md): where a TMS, tracking provider and other systems plug in later

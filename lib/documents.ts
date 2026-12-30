@@ -5,6 +5,7 @@ import { DOCUMENT_TYPES, documents, shipments, user, type DB } from "@/lib/db";
 import { checkFile, safeFilename } from "@/lib/files";
 import { can } from "@/lib/permissions";
 import { scanFile } from "@/lib/scan";
+import { notifyCustomers } from "@/lib/notifications";
 import { deleteFile, putFile } from "@/lib/storage";
 
 /*
@@ -110,6 +111,7 @@ export async function uploadDocument(
     after: { shipment: ship.loadNumber, type, filename, visibility, scan: scan.status, sizeBytes: input.bytes.length, reference },
     ipAddress,
   });
+  if (type === "POD" && visibility === "shipper") await notifyCustomers(db, ship.id, "pod_available");
   return row;
 }
 
@@ -148,6 +150,7 @@ export async function setDocumentVisibility(db: DB, actor: Actor, id: string, vi
   if (d.visibility === visibility) return d;
   const [row] = await db.update(documents).set({ visibility }).where(eq(documents.id, id)).returning();
   await writeAudit(db, { actor, action: "document.visibility", entityType: "document", entityId: id, before: { visibility: d.visibility }, after: { visibility, filename: d.originalFilename }, ipAddress });
+  if (d.type === "POD" && visibility === "shipper") await notifyCustomers(db, d.shipmentId, "pod_available");
   return row;
 }
 

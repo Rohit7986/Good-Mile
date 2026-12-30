@@ -149,9 +149,10 @@ export async function setMfaRequired(db: DB, actor: Actor, on: boolean, ip?: str
 }
 
 /** Where this session stands: "ok", waiting for the code ("pending"), or must set it up first ("setup"). */
-export async function sessionMfaState(db: DB, userId: string, sessionId: string): Promise<"ok" | "pending" | "setup"> {
+export async function sessionMfaState(db: DB, userId: string, sessionId: string, opts: { applyStaffRule?: boolean } = {}): Promise<"ok" | "pending" | "setup"> {
   const st = await mfaStatus(db, userId);
-  if (!st.enabled) return (await isMfaRequired(db)) ? "setup" : "ok";
+  // The "require for all staff" setting does not apply to shipper portal users (optional for them, spec 7.6).
+  if (!st.enabled) return opts.applyStaffRule !== false && (await isMfaRequired(db)) ? "setup" : "ok";
   const [row] = await db.select({ verifiedAt: sessionMfa.verifiedAt }).from(sessionMfa).where(eq(sessionMfa.sessionId, sessionId)).limit(1);
   return row?.verifiedAt ? "ok" : "pending";
 }
@@ -215,7 +216,8 @@ export async function regenerateBackupCodes(db: DB, actor: Actor, codeInput: str
 
 /** Turns it off for yourself. Not allowed while the Super Admin requires it for everyone. */
 export async function disableOwnMfa(db: DB, actor: Actor, codeInput: string, ip?: string | null) {
-  if (await isMfaRequired(db)) throw new MfaError("Two-step login is required for all staff, so it cannot be turned off.");
+  const isStaff = !["shipper_admin", "shipper_user"].includes(actor.role);
+  if (isStaff && (await isMfaRequired(db))) throw new MfaError("Two-step login is required for all staff, so it cannot be turned off.");
   await checkOwnCode(db, actor, codeInput);
   await db.delete(staffMfa).where(eq(staffMfa.userId, actor.id));
   await writeAudit(db, { actor, action: "user.mfa_disabled", entityType: "user", entityId: actor.id, ipAddress: ip });
@@ -291,4 +293,16 @@ export async function verifySignInCode(db: DB, actor: Actor, sessionId: string, 
     }
     return { ok: false, signedOut: false };
   }
+}
+
+/** Good Mile staff (or the customer's Shipper Admin) reset a portal user's two-step login. */
+export async function resetCustomerMfa(db: DB, actor: Actor & { companyId?: string | null }, userId: string, ip?: string | null) {
+  const [u] = await db.select({ email: user.email, companyId: user.companyId, role: user.role }).from(user).where(eq(user.id, userId)).limit(1);
+  if (!u || !u.companyId || !["shipper_admin", "shipper_user"].includes(u.role)) throw new MfaError("User not found.");
+  const allowed = can(actor.role, "companies.write") || (actor.role === "shipper_admin" && actor.companyId === u.companyId && actor.id !== userId);
+  if (!allowed) throw new MfaError("You cannot reset this user's two-step login.");
+  const removed = await db.delete(staffMfa).where(eq(staffMfa.userId, userId)).returning({ id: staffMfa.userId });
+  if (removed.length === 0) throw new MfaError("Two-step login is not on for this user.");
+  await db.delete(session).where(eq(session.userId, userId));
+  await writeAudit(db, { actor, action: "customer_user.mfa_reset", entityType: "user", entityId: userId, after: { email: u.email }, ipAddress: ip });
 }

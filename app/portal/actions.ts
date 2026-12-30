@@ -6,9 +6,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import type { FormState } from "@/app/admin/actions";
+import type { CodesState } from "@/app/admin/security-actions";
 import { writeAudit } from "@/lib/audit";
 import { getAuth } from "@/lib/auth";
 import { getDb, user } from "@/lib/db";
+import { MfaError } from "@/lib/mfa";
 import { companyIsActive } from "@/lib/portal";
 import { getShipper, requireShipper } from "@/lib/portal-session";
 import { inviteCompanyUser, PortalUserError, requestPortalReset, sendCompanyUserLink, setPortalPassword, updateCompanyUser } from "@/lib/portal-users";
@@ -145,4 +147,104 @@ export async function portalResetOwnAction(_: FormState): Promise<FormState> {
     return fail(e);
   }
   return { ok: `A password reset link was sent to ${s.email}. It works for 1 hour.`, at: Date.now() };
+}
+
+export async function portalSavePrefsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { savePrefs } = await import("@/lib/notifications");
+  const s = await requireShipper();
+  try {
+    const prefs = await savePrefs(await getDb(), s, fd.getAll("kinds").map(String));
+    revalidatePath("/portal/account");
+    return { ok: prefs.length ? "Saved. We will email you for the notices you ticked." : "Saved. You will not get shipment emails.", at: Date.now() };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ---------- Optional two-step login for portal users ---------- */
+
+export async function portalVerifyCodeAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { verifySignInCode } = await import("@/lib/mfa");
+  const { getShipperSession } = await import("@/lib/portal-session");
+  const s = await getShipperSession();
+  if (!s) redirect("/portal/login");
+  if (s.mfa !== "pending") redirect("/portal");
+  const code = String(fd.get("code") ?? "").trim();
+  if (!code) return { error: "Enter the code from your authenticator app.", fieldErrors: { code: "Required" } };
+  const r = await verifySignInCode(await getDb(), s.shipper, s.sessionId, code, await clientIp());
+  if (!r.ok) {
+    if (r.signedOut) redirect("/portal/login?mfa=locked");
+    return { error: "That code did not match. Use the newest code in the app, or one of your backup codes.", fieldErrors: { code: "Code did not match" } };
+  }
+  redirect(r.usedBackup ? `/portal/account?backup=${r.backupLeft}` : "/portal");
+}
+
+export async function portalCancelVerifyAction() {
+  const auth = await getAuth();
+  await auth.api.signOut({ headers: await headers() }).catch(() => {});
+  redirect("/portal/login");
+}
+
+function mfaFail(e: unknown): FormState {
+  if (e instanceof MfaError) return { error: e.message, fieldErrors: e.fieldErrors };
+  return fail(e);
+}
+
+export async function portalStartMfaAction() {
+  const { startEnrollment } = await import("@/lib/mfa");
+  const s = await requireShipper();
+  try {
+    await startEnrollment(await getDb(), s);
+  } catch (e) {
+    console.error(e);
+  }
+  redirect("/portal/account?mfa=setup#security");
+}
+
+export async function portalConfirmMfaAction(_: CodesState, fd: FormData): Promise<CodesState> {
+  const { confirmEnrollment } = await import("@/lib/mfa");
+  const { requireShipperSession } = await import("@/lib/portal-session");
+  const s = await requireShipperSession();
+  try {
+    const codes = await confirmEnrollment(await getDb(), s.shipper, s.sessionId, String(fd.get("code") ?? ""), await clientIp());
+    return { ok: "Two-step login is on. Save these backup codes now. Each one works once if you lose your phone. They are not shown again.", codes, at: Date.now() };
+  } catch (e) {
+    return mfaFail(e);
+  }
+}
+
+export async function portalNewBackupCodesAction(_: CodesState, fd: FormData): Promise<CodesState> {
+  const { regenerateBackupCodes } = await import("@/lib/mfa");
+  const s = await requireShipper();
+  try {
+    const codes = await regenerateBackupCodes(await getDb(), s, String(fd.get("code") ?? ""), await clientIp());
+    return { ok: "New backup codes. The old ones no longer work. Save these now.", codes, at: Date.now() };
+  } catch (e) {
+    return mfaFail(e);
+  }
+}
+
+export async function portalDisableMfaAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { disableOwnMfa } = await import("@/lib/mfa");
+  const s = await requireShipper();
+  try {
+    await disableOwnMfa(await getDb(), s, String(fd.get("code") ?? ""), await clientIp());
+  } catch (e) {
+    return mfaFail(e);
+  }
+  revalidatePath("/portal/account");
+  return { ok: "Two-step login is off.", at: Date.now() };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function portalResetUserMfaAction(id: string, _: FormState): Promise<FormState> {
+  const { resetCustomerMfa } = await import("@/lib/mfa");
+  const s = await requireShipper({ admin: true });
+  try {
+    await resetCustomerMfa(await getDb(), s, id, await clientIp());
+  } catch (e) {
+    return mfaFail(e);
+  }
+  revalidatePath("/portal/account");
+  return { ok: "Two-step login removed. They were signed out and can set it up again.", at: Date.now() };
 }

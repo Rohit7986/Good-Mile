@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PublicForm from "@/components/PublicForm";
+import { EVENTS } from "@/lib/analytics";
 import { submitCarrierAction } from "@/app/(site)/form-actions";
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ export default function CarriersPage() {
             </div>
           </div>
           <div className="form-card">
-            <PublicForm action={submitCarrierAction} recaptchaAction="carrier" success="Thank you. Your inquiry was received. Our team will review it and contact you with next steps.">
+            <PublicForm trackEvent={EVENTS.carrierSubmit} action={submitCarrierAction} recaptchaAction="carrier" success="Thank you. Your inquiry was received. Our team will review it and contact you with next steps.">
               <fieldset>
                 <legend>Carrier inquiry</legend>
                 <div className="fields">

@@ -5,6 +5,7 @@ import { companies, EQUIPMENT, SHIPMENT_STATUSES, shipmentEvents, shipments, typ
 import { can } from "@/lib/permissions";
 import { businessDayBounds, parseLocalDateTime } from "@/lib/time";
 import { generateTrackingToken } from "@/lib/tracking";
+import { kindForStatus, notifyCustomers } from "@/lib/notifications";
 
 /*
  * Shipment rules for the admin panel. Every function takes the acting staff member
@@ -209,6 +210,7 @@ export async function createShipment(db: DB, actor: Actor, data: Record<string, 
         createdBy: actor.id,
       });
       await writeAudit(db, { actor, action: "shipment.create", entityType: "shipment", entityId: row.id, after: row });
+      if (row.companyId) await notifyCustomers(db, row.id, "tracking_available");
       return row;
     } catch (e) {
       const msg = String((e as { cause?: { message?: string } }).cause?.message ?? (e as Error).message);
@@ -232,6 +234,7 @@ export async function updateShipment(db: DB, actor: Actor, id: string, data: Rec
   if (!changes.changed) return current;
   const [row] = await db.update(shipments).set(v).where(eq(shipments.id, id)).returning();
   await writeAudit(db, { actor, action: "shipment.update", entityType: "shipment", entityId: id, before: changes.before, after: changes.after });
+  if (row.companyId && row.companyId !== current.companyId) await notifyCustomers(db, row.id, "tracking_available");
   return row;
 }
 
@@ -287,6 +290,9 @@ export async function addShipmentEvent(db: DB, actor: Actor, shipmentId: string,
       before: changes.before,
       after: { ...changes.after, eventId: event.id },
     });
+    // Spec 11: optional customer notices. Never throws, so the update above always stands.
+    const kind = kindForStatus(v.status);
+    if (kind) await notifyCustomers(db, shipmentId, kind, kind === "exception" ? { uniqueKey: event.id } : {});
   } else {
     await writeAudit(db, { actor, action: "shipment.note", entityType: "shipment", entityId: shipmentId, after: { eventId: event.id } });
   }

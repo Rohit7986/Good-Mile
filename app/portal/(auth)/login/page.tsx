@@ -4,13 +4,16 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { portalSignInAction } from "@/app/portal/actions";
 import { PortalLoginForm } from "@/components/portal/PortalForms";
-import { getShipper } from "@/lib/portal-session";
+import { getShipperSession } from "@/lib/portal-session";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 async function Notices({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (await getShipper()) redirect("/portal");
+  const s = await getShipperSession();
+  if (s?.mfa === "pending") redirect("/portal/verify");
+  if (s) redirect("/portal");
   const sp = await searchParams;
+  if (sp.mfa === "locked") return <div className="alert alert-err" style={{ marginBottom: 16 }}>Too many wrong codes. Sign in again with your password.</div>;
   if (sp.password) return <div className="alert alert-ok" style={{ marginBottom: 16 }}>Password saved. Sign in with your new password.</div>;
   return null;
 }

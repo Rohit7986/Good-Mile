@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { PublicFormState } from "@/app/(site)/form-actions";
+import { track, type EventName } from "@/lib/analytics";
 import { getRecaptchaToken, loadRecaptcha } from "./recaptcha";
 
 /*
@@ -16,6 +17,7 @@ export default function PublicForm({
   className = "form",
   style,
   onSuccess,
+  trackEvent,
   children,
 }: {
   action: (fd: FormData) => Promise<PublicFormState>;
@@ -24,6 +26,8 @@ export default function PublicForm({
   className?: string;
   style?: CSSProperties;
   onSuccess?: () => void;
+  /** Analytics event on success (name only, no form data). */
+  trackEvent?: EventName;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLFormElement>(null);
@@ -80,6 +84,7 @@ export default function PublicForm({
     setState(result);
     if (result?.ok) {
       form.reset();
+      if (trackEvent) track(trackEvent);
       onSuccess?.();
     }
   }

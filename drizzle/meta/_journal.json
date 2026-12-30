@@ -43,6 +43,13 @@
       "when": 1798611098316,
       "tag": "0005_staff_security",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798614337195,
+      "tag": "0006_customer_notifications",
+      "breakpoints": true
     }
   ]
 }

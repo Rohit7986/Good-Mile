@@ -7,6 +7,7 @@ import StatusBadge from "@/components/admin/StatusBadge";
 import { updateCompanyAction } from "@/app/admin/actions";
 import { inviteCustomerUserAction, moveCustomerUserAction, sendCustomerUserLinkAction, updateCustomerUserAction } from "@/app/admin/customer-user-actions";
 import { EditUserForm, InviteUserForm, LinkButton, MoveUserForm } from "@/components/portal/PortalForms";
+import { resetCustomerMfaAction } from "@/app/admin/customer-user-actions";
 import { listCompanyUsers, SHIPPER_ROLE_LABELS, type ShipperRole } from "@/lib/portal-users";
 import { companies, getDb, shipments } from "@/lib/db";
 import { can } from "@/lib/permissions";
@@ -113,7 +114,10 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                       <div className="muted">{u.email}</div>
                     </td>
                     <td>{SHIPPER_ROLE_LABELS[u.role as ShipperRole]}</td>
-                    <td>{u.status !== "active" ? "Disabled" : u.hasPassword ? "Active" : "Invited, no password yet"}</td>
+                    <td>
+                      {u.status !== "active" ? "Disabled" : u.hasPassword ? "Active" : "Invited, no password yet"}
+                      {u.mfa && <div className="muted" style={{ fontSize: 12 }}>Two-step login on</div>}
+                    </td>
                     <td className="muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Never"}</td>
                     {canEdit && (
                       <td style={{ minWidth: 320 }}>
@@ -122,6 +126,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                           <div style={{ display: "grid", gap: 18, paddingTop: 12 }}>
                             <EditUserForm action={updateCustomerUserAction.bind(null, id, u.id)} role={u.role} status={u.status} />
                             {u.status === "active" && <LinkButton action={sendCustomerUserLinkAction.bind(null, u.id)} label={u.hasPassword ? "Send password reset link" : "Resend invite"} />}
+                            {u.mfa && <LinkButton action={resetCustomerMfaAction.bind(null, id, u.id)} label="Reset two-step login (lost phone)" />}
                             {others.length > 0 && <MoveUserForm action={moveCustomerUserAction.bind(null, id, u.id)} companies={others} />}
                           </div>
                         </details>

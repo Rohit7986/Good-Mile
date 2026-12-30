@@ -72,3 +72,17 @@ export async function moveCustomerUserAction(companyId: string, id: string, _: F
   revalidatePath(`/admin/customers/${v.toCompanyId}`);
   return { ok: "Moved. They are now a Shipper User of the new company and were signed out.", at: Date.now() };
 }
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function resetCustomerMfaAction(companyId: string, id: string, _: FormState): Promise<FormState> {
+  const { MfaError, resetCustomerMfa } = await import("@/lib/mfa");
+  const staff = await requireStaff("companies.write");
+  try {
+    await resetCustomerMfa(await getDb(), staff, id, await clientIp());
+  } catch (e) {
+    if (e instanceof MfaError) return { error: e.message };
+    return fail(e);
+  }
+  revalidatePath(`/admin/customers/${companyId}`);
+  return { ok: "Two-step login removed and they were signed out. They can set it up again in the portal.", at: Date.now() };
+}

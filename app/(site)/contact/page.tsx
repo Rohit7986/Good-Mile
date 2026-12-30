@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicForm from "@/components/PublicForm";
+import { EVENTS } from "@/lib/analytics";
 import { submitContactAction } from "@/app/(site)/form-actions";
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default function ContactPage() {
             <p className="notice">Need a price on a load? The <Link href="/request-a-quote">quote form</Link> gets the details to dispatch fastest.</p>
           </div>
           <div className="form-card">
-            <PublicForm action={submitContactAction} recaptchaAction="contact" success="Thank you. Your message was received. We will get back to you shortly.">
+            <PublicForm trackEvent={EVENTS.contactSubmit} action={submitContactAction} recaptchaAction="contact" success="Thank you. Your message was received. We will get back to you shortly.">
               <fieldset>
                 <legend>Send a message</legend>
                 <div className="fields">

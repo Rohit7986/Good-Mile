@@ -156,3 +156,15 @@ export async function saveRequireMfaAction(_: FormState, fd: FormData): Promise<
   revalidatePath("/admin/settings");
   return { ok: "Saved.", at: Date.now() };
 }
+
+export async function saveCustomerNotificationsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const { setCustomerNotifications } = await import("@/lib/notifications");
+  const staff = await requireStaff("settings.manage");
+  try {
+    await setCustomerNotifications(await getDb(), staff, fd.get("customerNotifications") === "on", await clientIp());
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/settings");
+  return { ok: "Saved.", at: Date.now() };
+}

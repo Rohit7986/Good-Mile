@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { saveRequireMfaAction, saveVerifyStatusAction } from "@/app/admin/security-actions";
-import { RequireMfaForm, VerifyStatusForm } from "@/components/admin/SecurityForms";
+import { saveCustomerNotificationsAction, saveRequireMfaAction, saveVerifyStatusAction } from "@/app/admin/security-actions";
+import { RequireMfaForm, ToggleForm, VerifyStatusForm } from "@/components/admin/SecurityForms";
+import { customerNotificationsOn } from "@/lib/notifications";
 import { getDb } from "@/lib/db";
 import { isMfaRequired } from "@/lib/mfa";
 import { getVerifyStatus } from "@/lib/settings";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   await requireStaff("settings.manage");
   const db = await getDb();
-  const [verify, required] = await Promise.all([getVerifyStatus(db), isMfaRequired(db)]);
+  const [verify, required, notifyOn] = await Promise.all([getVerifyStatus(db), isMfaRequired(db), customerNotificationsOn(db)]);
   return (
     <>
       <div className="adm-head">
@@ -38,6 +39,14 @@ export default async function SettingsPage() {
           <h2>Staff two-step login</h2>
           <RequireMfaForm action={saveRequireMfaAction} on={required} />
           <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>Turn it on for your own account first under My security.</p>
+          <h2 style={{ marginTop: 28 }}>Customer email notifications</h2>
+          <ToggleForm
+            action={saveCustomerNotificationsAction}
+            name="customerNotifications"
+            on={notifyOn}
+            label="Send shipment emails to shipper portal users (load created, pickup, in transit, delay, delivered, POD). Each user picks which ones on their portal Account page; nobody gets any until they choose."
+          />
+          <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>Turn on after goodmile.org is set up in SendGrid. Every email is listed on the shipment page.</p>
         </div>
       </div>
     </>

@@ -43,14 +43,14 @@ function BackupCodes({ codes }: { codes: string[] }) {
 }
 
 /** Setup step 2: type the first code from the app. */
-export function ConfirmMfaForm({ action }: { action: CodesAction }) {
+export function ConfirmMfaForm({ action, doneHref = "/admin/security" }: { action: CodesAction; doneHref?: string }) {
   const [state, formAction, pending] = useActionState(action, null);
   if (state?.codes) {
     return (
       <div className="form" style={{ gap: 14 }}>
         <FormMessage state={state} />
         <BackupCodes codes={state.codes} />
-        <a className="btn btn-primary" href="/admin/security">
+        <a className="btn btn-primary" href={doneHref}>
           I saved my codes
         </a>
       </div>
@@ -164,6 +164,25 @@ export function RequireMfaForm({ action, on }: { action: Action; on: boolean }) 
       <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14 }}>
         <input type="checkbox" name="requireMfa" defaultChecked={on} style={{ marginTop: 3 }} />
         <span>Require two-step login for all staff. Anyone without it is sent to set it up at their next page.</span>
+      </label>
+      <div>
+        <button type="submit" className="btn btn-primary" disabled={pending}>
+          {pending ? "Saving..." : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** One checkbox setting with a Save button. */
+export function ToggleForm({ action, name, on, label }: { action: Action; name: string; on: boolean; label: string }) {
+  const [state, formAction, pending] = useActionState(action, null);
+  return (
+    <form action={formAction} className="form" style={{ gap: 14 }} key={state?.at ?? name}>
+      <FormMessage state={state} />
+      <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14 }}>
+        <input type="checkbox" name={name} defaultChecked={on} style={{ marginTop: 3 }} />
+        <span>{label}</span>
       </label>
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>

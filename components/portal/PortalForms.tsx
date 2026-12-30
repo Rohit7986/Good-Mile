@@ -147,3 +147,23 @@ export function MoveUserForm({ action, companies }: { action: Action; companies:
     </form>
   );
 }
+
+export function NotifyPrefsForm({ action, options, chosen, enabled }: { action: Action; options: { value: string; label: string }[]; chosen: string[]; enabled: boolean }) {
+  const [state, formAction, pending] = useActionState(action, null);
+  return (
+    <form action={formAction} className="form" style={{ gap: 10 }} key={state?.at ?? "prefs"}>
+      <FormMessage state={state} />
+      {!enabled && <p className="muted" style={{ fontSize: 13, margin: 0 }}>Good Mile has not switched on email notices yet. Your choices are saved for when they do.</p>}
+      {options.map((o) => (
+        <label key={o.value} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+          <input type="checkbox" name="kinds" value={o.value} defaultChecked={chosen.includes(o.value)} /> {o.label}
+        </label>
+      ))}
+      <div>
+        <button type="submit" className="btn btn-outline btn-sm" disabled={pending}>
+          {pending ? "Saving..." : "Save email choices"}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -8,6 +8,8 @@ import { addEventAction } from "@/app/admin/actions";
 import { getDb } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { getShipmentForStaff } from "@/lib/shipments";
+import { listNotifications, NOTIFY_LABELS } from "@/lib/notifications";
+import type { NotifyKind } from "@/lib/db";
 import { requireStaff } from "@/lib/staff-session";
 import { formatDateTime, toLocalInput } from "@/lib/time";
 
@@ -38,6 +40,7 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
   if (!data) notFound();
   const { shipment: s, customer, margin, showRates, events } = data;
   const canWrite = can(staff.role, "shipments.write");
+  const notices = s.companyId ? await listNotifications(await getDb(), s.id) : [];
 
   return (
     <>
@@ -166,6 +169,21 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
               <Row k="Created" v={formatDateTime(s.createdAt)} />
             </dl>
           </div>
+          {notices.length > 0 && (
+            <div className="adm-panel">
+              <h2>Customer emails</h2>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 14 }}>
+                {notices.map((n) => (
+                  <li key={n.id} style={{ padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
+                    <strong>{NOTIFY_LABELS[n.kind as NotifyKind] ?? n.kind}</strong> to {n.email}
+                    <div className="muted">
+                      {formatDateTime(n.createdAt)} · {n.status === "sent" ? "Sent" : n.status === "failed" ? `Failed: ${n.error ?? ""}` : "Sending"}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </>
