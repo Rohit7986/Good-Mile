@@ -8,12 +8,14 @@ export default function Footer() {
       <div className="container">
         <div className="cols">
           <div className="about">
-            <Image
-              src="/img/good-mile-logo-reversed.png"
-              alt="Good Mile Freight Brokerage"
-              width={1400}
-              height={319}
-            />
+            <Link href="/" aria-label="Good Mile home" style={{ alignSelf: "flex-start", lineHeight: 0 }}>
+              <Image
+                src="/img/good-mile-logo-reversed.png"
+                alt="Good Mile Freight Brokerage"
+                width={1400}
+                height={319}
+              />
+            </Link>
             <a href={site.phoneHref}>
               <strong>{site.phone}</strong>
             </a>
